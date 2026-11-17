@@ -2,418 +2,344 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel = "shortcut icon" type = "x-icon" href="./assets/fotografım.JPG" >; 
-    <title>My Portfolio</title>
+    <title>Mehmet Emin Güvercin, backend engineer</title>
+    <meta
+      name="description"
+      content="Mehmet Emin Güvercin is a backend engineer in Istanbul building .NET services for ERP, SAP and e-invoicing integrations, and shipping side projects with AI."
+    />
+    <meta property="og:title" content="Mehmet Emin Güvercin, backend engineer" />
+    <meta
+      property="og:description"
+      content=".NET and SQL Server services for ERP, SAP and e-invoicing. Side projects: a football management game and AI-produced YouTube channels."
+    />
+    <meta property="og:image" content="https://meguvercin.com/assets/mehmet.jpg" />
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="./assets/fonts/schibsted-grotesk-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="mediaqueries.css" />
-    <style>
-        /*img{
-          max-width: 100%;
-          max-height: 100%;
-        }*/
-        /*.yapayzekagifi1{
-          opacity: 0.5;
-          width: 100%;
-          height: 790px;
-          object-fit: cover;
-          z-index: 1;
-        }*/
-        /*.pos_cen{
-          position: absolute;
-          bottom: 30%;
-          left: 30%;
+    <script>
+      try {
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !sessionStorage.getItem("introSeen")) {
+          document.documentElement.classList.add("intro-on");
         }
-          */
-    </style>
+      } catch (e) {}
+    </script>
   </head>
   <body>
-    <div class="intro">
-      <div class = "pos_cen">
-        <video  autoplay loop muted src ="./assets/coding3.mp4" alt="yapay zeka imagesi" srcset="" class="yapayzekagifi1"/>
+    <div class="intro" id="intro">
+      <video class="intro-video" src="./assets/intro.mp4" poster="./assets/intro-poster.jpg" muted playsinline loop preload="none"></video>
+      <div class="intro-text">
+        <p class="intro-name">
+          <span class="intro-word"><span>Mehmet</span></span>
+          <span class="intro-word"><span>Emin</span></span>
+          <span class="intro-word"><span>Güvercin</span></span>
+        </p>
+        <p class="intro-line"><span>Backend engineer in Istanbul</span></p>
       </div>
-      <h1 class="name-header" >
-        <span class="name">Code is Love</span>
-      </h1>
-</div>
-  </div>
-    <nav id="desktop-nav">
-      <div class="logo">Passionate Developer</div>
-      <div>
-        <ul class="nav-links">
-          <li><a href="#about">About</a></li>
-          <li><a href="#experience">Experience</a></li>
+      <button class="intro-skip" type="button">Skip intro</button>
+    </div>
+
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="topbar">
+      <a class="monogram" href="#top" aria-label="Back to top">MEG</a>
+      <nav aria-label="Sections">
+        <ul>
+          <li><a href="#work">Experience</a></li>
           <li><a href="#projects">Projects</a></li>
+          <li><a href="#skills">Skills</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
-      </div>
-    </nav>
-    <nav id="hamburger-nav">
-      <div class="hamburger-menu">
-        <div class="hamburger-icon" onclick="toggleMenu()">
-          <span></span>
-          <span></span>
-          <span></span>
-        </div>
-        <div class="menu-links">
-          <li><a href="#about" onclick="toggleMenu()">About</a></li>
-          <li><a href="#experience" onclick="toggleMenu()">Experience</a></li>
-          <li><a href="#projects" onclick="toggleMenu()">Projects</a></li>
-          <li><a href="#contact" onclick="toggleMenu()">Contact</a></li>
-        </div>
-      </div>
-    </nav>
-    <section id="profile">
-      <div class="section__pic-container">
-        <img src="./assets/MEG.jpeg" alt="Mehmet profile picture" class="profile-pic-responsive"/>
-      </div>
-      <div class="section__text">
-        <p class="section__text__p1">Hello, I'm</p>
-        <h1 class="title">Mehmet Emin Güvercin</h1>
-        <p class="section__text__p2">Software Developer</p>
-        <div class="btn-container">
-          <button
-            class="btn btn-color-2"
-            onclick="window.open('./assets/MEHMETCV.pdf')"
-          >
-            Download CV
-          </button>
-          <button class="btn btn-color-1" onclick="location.href='./#contact'">
-            Contact Info
-          </button>
-        </div>
-        <div id="socials-container">
-          <img
-            src="./assets/linkedin.png"
-            alt="My LinkedIn profile"
-            class="icon"
-            style="width: 2rem; height: 2rem;"
-            onclick="location.href='https://www.linkedin.com/in/meguvercin/'"
-          />
-          <img
-            src="./assets/github.png"
-            alt="My Github profile"
-            class="icon"
-            style="width: 2rem; height: 2rem;"
-            onclick="location.href='https://github.com/meguvercin'"
-          />
-        </div>
-      </div>
-    </section>
-    <section id="about">
-      <p class="section__text__p1">Get To Know More</p>
-      <h1 class="title">About Me</h1>
-      <div class="section-container">
-        <div class="section__pic-container">
-          <img
-            src="./assets/fotografım.JPG"
-            alt="Profile picture"
-            class="about-pic"
-          />
-        </div>
-        <div class="about-details-container">
-          <div class="about-containers">
-            <div class="details-container">
-              <img
-                src="./assets/experience.png"
-                alt="Experience icon"
-                class="icon"
-              />
-              <h3>Experience</h3>
-              <p>0-1 years <br />Software Development</p>
-            </div>
-            <div class="details-container">
-              <img
-                src="./assets/education.png"
-                alt="Education icon"
-                class="icon"
-              />
-              <h3>Education</h3>
-              <p>B.Sc. Bachelors Degree<br />Computer Engineer</p>
-            </div>
-          </div>
-          <div class="text-container">
-            <p>Experienced in artificial intelligence and data science, with a strong track record of developing innovative projects
-              in these fields. Demonstrated problem-solving skills and creative thinking abilities through participation in
-              numerous hackathons and ideathons. Dedicated to providing cutting-edge AI solutions to leading technology
-              companies</p>
-              
+      </nav>
+      <a class="cv-link" href="./assets/Mehmet_Emin_Guvercin_CV.pdf" download>Download CV</a>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="hero-text">
+          <h1 class="hero-name">
+            <span>Mehmet Emin</span>
+            <span>Güvercin</span>
+          </h1>
+          <p class="hero-lede">
+            Backend engineer in Istanbul. I build .NET services that keep ERP, SAP and
+            e-invoicing systems talking to each other, and I ship side projects with AI in
+            the evenings.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-solid" href="./assets/Mehmet_Emin_Guvercin_CV.pdf" download
+              >Download CV (PDF)</a
+            >
+            <a class="button button-line" href="mailto:m.guvercin34@gmail.com">Email me</a>
           </div>
         </div>
-      </div>
-      <img
-        src="./assets/arrow.png"
-        alt="Arrow icon"
-        class="icon arrow"
-        onclick="location.href='./#experience'"
-      />
-    </section>
-    <section id="experience">
-      <p class="section__text__p1">Explore My</p>
-      <h1 class="title">Experience</h1>
-      <br>
-      <br>
-      <br>
-      <div  class = "experiamus" class="details-container">
-        <div class="experience-card">
-          <h3>Full Stack Developer Intern - Turkcell Technology</h3>
-            <p class="date-location">01/2025 – 04/2025 · İstanbul</p>
-            <ul>
-            <li>Developed a credit management system using .NET Core Web API, ADO.NET, React, and SQL Server.</li>
-            <li>Implemented advanced filtering and optimization features.</li>
-            <li>Designed secure RESTful APIs following SOLID, DRY principles.</li>
-          </ul>     
-        </div>
-        <div class="experience-card">
-        <h3>Software Developer Intern - Altınay Robot Technologies</h3>
-        <p class="date-location">07/2024 - 10/2024 · Istanbul</p>
+        <figure class="hero-photo">
+          <img
+            src="./assets/mehmet.jpg"
+            width="640"
+            height="800"
+            alt="Mehmet Emin Güvercin, portrait"
+          />
+        </figure>
+      </section>
+
+      <section class="now" aria-labelledby="now-title">
+        <h2 id="now-title">Right now</h2>
         <ul>
-            <li>Optimized palletizing processes by creating algorithms to efficiently layer objects of various sizes on pallets.</li>
-            <li>Contributed to software development in C#, including coding, testing, and debugging for robotic projects.</li>
+          <li>
+            <strong>At work:</strong> building backend services for the ERP ecosystem at
+            Otokoç Otomotiv, from e-archive invoices to the legal case tracking module.
+          </li>
+          <li>
+            <strong>Shipping:</strong> Büyük Başkan, a football management game, heading to
+            the App Store in November 2026.
+          </li>
+          <li>
+            <strong>Running:</strong> monetized YouTube channels produced with my own AI
+            video pipeline.
+          </li>
         </ul>
-        </div>
-          <div class="experience-card">
-        <h3>Software Engineer - 42 Kocaeli</h3>
-        <p class="date-location">09/2023 - 12/2023 · Kocaeli</p>
-        <ul>
-        <li>After successfully passing a two-stage selection process, participated in the main training where foundational knowledge of the C programming language was acquired.</li>
-        <li>Proficiency in using Git and Bash was developed, and the opportunity to write a personal C language library was realized.</li>
-        </ul>
-        </div>
-        <section class="experience-section">
-          <h1>Software Skills</h1>
-          <div class="experience-details-container">
-      
-            <!-- Sol kutu -->
-            <div class="details-container">
-              <h2 class="experience-sub-title">Core Skills</h2>
-              <div class="article-container">
-                <article>
-                  <img src="./assets/checkmark.png" alt="icon" class="icon" />
-                  <div>
-                    <h3>Python</h3>
-                    <p>Intermediate</p>
-                  </div>
-                </article>
-                <article>
-                  <img src="./assets/checkmark.png" alt="icon" class="icon" />
-                  <div>
-                    <h3>SQL</h3>
-                    <p>Intermediate</p>
-                  </div>
-                </article>
-                <article>
-                  <img src="./assets/checkmark.png" alt="icon" class="icon" />
-                  <div>
-                    <h3>C# / .NET</h3>
-                    <p>Intermediate</p>
-                  </div>
-                </article>
-                <article>
-                  <img src="./assets/checkmark.png" alt="icon" class="icon" />
-                  <div>
-                    <h3>Machine Learning</h3>
-                    <p>Intermediate</p>
-                  </div>
-                </article>
-                <article>
-                  <img src="./assets/checkmark.png" alt="icon" class="icon" />
-                  <div>
-                    <h3>JavaScript</h3>
-                    <p>Basic</p>
-                  </div>
-                </article>
-              </div>
+      </section>
+
+      <section class="block" id="work" aria-labelledby="work-title">
+        <h2 class="block-title" id="work-title">Experience</h2>
+        <ol class="timeline">
+          <li class="role">
+            <p class="role-when"><time datetime="2026-04">Apr 2026</time> to now</p>
+            <div class="role-body">
+              <h3>Backend Developer</h3>
+              <p class="role-org">
+                <a href="https://www.otokoc.com.tr/">Otokoç Otomotiv</a>, Istanbul. Long-term
+                internship, full time
+              </p>
+              <ul>
+                <li>
+                  Develop and maintain backend services in a .NET/C# microservices ERP
+                  ecosystem with SQL Server, Entity Framework Core and stored procedures.
+                </li>
+                <li>
+                  Work on e-invoice and e-archive processes and SAP integration: API endpoints,
+                  validation logic and data synchronization between internal systems.
+                </li>
+                <li>
+                  Build features for the legal case tracking module across microservice and BFF
+                  layers, including approval workflows and audit logging.
+                </li>
+                <li>
+                  Use GitHub Copilot and Claude Code daily for codebase analysis,
+                  implementation and refactoring, inside a code-review-driven team.
+                </li>
+              </ul>
             </div>
-      
-            <!-- Sağ kutu -->
-            <div class="details-container">
-              <h2 class="experience-sub-title">Supporting Skills</h2>
-              <div class="article-container">
-                <article>
-                  <img src="./assets/checkmark.png" alt="icon" class="icon" />
-                  <div>
-                    <h3>C++</h3>
-                    <p>Basic</p>
-                  </div>
-                </article>
-                <article>
-                  <img src="./assets/checkmark.png" alt="icon" class="icon" />
-                  <div>
-                    <h3>HTML / CSS</h3>
-                    <p>Beginner</p>
-                  </div>
-                </article>
-                <article>
-                  <img src="./assets/checkmark.png" alt="icon" class="icon" />
-                  <div>
-                    <h3>Java</h3>
-                    <p>Beginner</p>
-                  </div>
-                </article>
-                <article>
-                  <img src="./assets/checkmark.png" alt="icon" class="icon" />
-                  <div>
-                    <h3>Git</h3>
-                    <p>Intermediate</p>
-                  </div>
-                </article>
-                <article>
-                  <img src="./assets/checkmark.png" alt="icon" class="icon" />
-                  <div>
-                    <h3>OpenCV</h3>
-                    <p>Beginner</p>
-                  </div>
-                </article>
-              </div>
+          </li>
+          <li class="role">
+            <p class="role-when">
+              <time datetime="2025-10">Oct 2025</time> to <time datetime="2026-04">Apr 2026</time>
+            </p>
+            <div class="role-body">
+              <h3>Software Engineer, Test Automation &amp; API</h3>
+              <p class="role-org">
+                <a href="https://testinium.com/">Testinium</a>, on the Ford Otosan project
+              </p>
+              <ul>
+                <li>
+                  Built and maintained automated UI tests with Java and Selenium, and API tests
+                  with Karate.
+                </li>
+                <li>
+                  Worked in an Agile/Scrum team on Azure DevOps. Promoted from intern to full
+                  time within two months.
+                </li>
+              </ul>
             </div>
-      
+          </li>
+          <li class="role">
+            <p class="role-when">
+              <time datetime="2025-01">Jan 2025</time> to <time datetime="2025-04">Apr 2025</time>
+            </p>
+            <div class="role-body">
+              <h3>Full Stack Developer Intern</h3>
+              <p class="role-org">
+                <a href="https://www.turkcellteknoloji.com.tr/">Turkcell Technology</a>
+              </p>
+              <ul>
+                <li>
+                  Built a loan application management system with .NET Core Web API, ADO.NET,
+                  React and SQL Server.
+                </li>
+                <li>
+                  Designed secure REST APIs with optimized filtering by approval status, date
+                  range, credit type and amount.
+                </li>
+              </ul>
+            </div>
+          </li>
+          <li class="role">
+            <p class="role-when">
+              <time datetime="2024-07">Jul 2024</time> to <time datetime="2024-10">Oct 2024</time>
+            </p>
+            <div class="role-body">
+              <h3>Software Developer Intern</h3>
+              <p class="role-org"><a href="https://www.altinay.com/">Altınay Robot Technologies</a></p>
+              <ul>
+                <li>
+                  Wrote C# palletizing algorithms that optimize how objects are layered on
+                  pallets in robotic projects.
+                </li>
+                <li>
+                  Supported machine learning models for medical image analysis, including data
+                  preparation.
+                </li>
+              </ul>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="block" id="projects" aria-labelledby="projects-title">
+        <h2 class="block-title" id="projects-title">Projects</h2>
+        <div class="project-list">
+
+        <article class="project project-feature">
+          <div class="project-head">
+            <h3>Büyük Başkan</h3>
+            <p class="project-status">App Store launch in November 2026, Google Play after</p>
           </div>
-        </section>
-      
-      <img
-        src="./assets/arrow.png"
-        alt="Arrow icon"
-        class="icon arrow"
-        onclick="location.href='./#projects'"
-      />
-    </section>
-    <section id="projects">
-      <p class="section__text__p1">Browse My Recent</p>
-      <h1 class="title">Projects</h1>
-      <div class="experience-details-container">
-        <div class="about-containers">
-          <div class="details-container color-container">
-            <div class="article-container">
-              <img
-                src="./assets/workingonit.webp"
-                alt="Project 1"
-                class="project-img"
-                style="width: 19rem; height: 13rem;"
-              />
-            </div>
-            <h2 class="experience-sub-title project-title">MS disease analysis</h2>
-            <div class="btn-container">
-              <button
-                class="btn btn-color-2 project-btn"
-                onclick="location.href='https://github.com/meguvercin'"
-              >
-                Github
-              </button>
-              <button
-                class="btn btn-color-2 project-btn"
-                onclick="location.href='https://github.com/meguvercin'"
-              >
-                Live Demo
-              </button>
-            </div>
+          <p class="project-summary">
+            A football management game for mobile, built in Unity with C#. You build up a club
+            village with a stadium, a training ground and a clubhouse, play your matches live
+            and work the transfer market.
+          </p>
+          <ul class="project-facts">
+            <li><strong>20</strong> upgradeable club facilities</li>
+            <li>Live match simulation with in-match mini-games</li>
+            <li>Limited-edition collectible cards and a transfer market</li>
+            <li>Built with Cursor, GitHub Copilot, Claude and ChatGPT for fast iteration</li>
+          </ul>
+        </article>
+
+        <article class="project">
+          <div class="project-head">
+            <h3>AI video production pipeline</h3>
+            <p class="project-status">Running since April 2026, monetized</p>
           </div>
-          <div class="details-container color-container">
-            <div class="article-container">
-              <img
-                src="./assets/workingonit.webp"
-                alt="Project 2"
-                class="project-img"
-                style="width: 19rem; height: 13rem;"
-              />
-            </div>
-            <h2 class="experience-sub-title project-title">Website</h2>
-            <div class="btn-container">
-              <button
-                class="btn btn-color-2 project-btn"
-                onclick="location.href='https://github.com/meguvercin'"
-              >
-                Github
-              </button>
-              <button
-                class="btn btn-color-2 project-btn"
-                onclick="location.href='https://github.com/meguvercin'"
-              >
-                Live Demo
-              </button>
-            </div>
+          <p class="project-summary">
+            Multiple long-form YouTube channels, produced end to end with AI: research,
+            scripting, visuals, voice-over, editing and publishing.
+          </p>
+          <ol class="pipeline" aria-label="How a video gets made">
+            <li><span>Research</span></li>
+            <li><span>Script</span></li>
+            <li><span>Visuals</span></li>
+            <li><span>Voice-over</span></li>
+            <li><span>Edit</span></li>
+            <li><span>Subtitles</span></li>
+            <li><span>Publish</span></li>
+          </ol>
+          <ul class="project-facts">
+            <li>
+              Automated editing pipeline in Python and FFmpeg: Ken Burns moves, crossfades, audio
+              ducking and subtitles
+            </li>
+            <li>
+              Claude Code for tooling and scripts, Google Flow for AI images and video, CapCut for
+              AI-assisted edits
+            </li>
+            <li>Text-to-speech voice-over, speech-to-text and subtitles in several languages</li>
+            <li>Formats iterated on real performance data</li>
+          </ul>
+        </article>
+
+        <article class="project">
+          <div class="project-head">
+            <h3>Credit application API</h3>
+            <p class="project-status">Built during the Turkcell Technology internship</p>
           </div>
-          <div class="details-container color-container">
-            <div class="article-container">
-              <img
-                src="./assets/Turkcell.jpeg"
-                alt="Project 3"
-                class="project-img"
-                style="width: 19rem; height: 13rem;"
-              />
-            </div>
-            <h2 class="experience-sub-title project-title">Turkcell Credit API</h2>
-            <div class="btn-container">
-              <button
-                class="btn btn-color-2 project-btn"
-                onclick="location.href='https://github.com/meguvercin/TurkcellAPIProject'"
-              >
-                Github-Backend
-              </button>
-              <button
-                class="btn btn-color-2 project-btn"
-                onclick="location.href='https://github.com/meguvercin/Turkcell-React'"
-              >
-                Github-Frontend
-              </button>
-            </div>
+          <p class="project-summary">
+            A .NET Core Web API with a React front end for submitting, filtering and tracking
+            loan applications.
+          </p>
+          <p class="project-links">
+            <a href="https://github.com/meguvercin/TurkcellAPIProject">Backend on GitHub</a>
+            <a href="https://github.com/meguvercin/Turkcell-React">Frontend on GitHub</a>
+          </p>
+        </article>
+        </div>
+      </section>
+
+      <section class="block" id="skills" aria-labelledby="skills-title">
+        <h2 class="block-title" id="skills-title">Skills</h2>
+        <dl class="skills">
+          <div>
+            <dt>Backend</dt>
+            <dd>C#, .NET Core, ASP.NET Web API, Entity Framework Core, ADO.NET, REST APIs, microservices</dd>
           </div>
-        </div>
-      </div>
-      <img
-        src="./assets/arrow.png"
-        alt="Arrow icon"
-        class="icon arrow"
-        onclick="location.href='./#contact'"
-      />
-    </section>
-    <section id="contact">
-      <p class="section__text__p1">Get in Touch</p>
-      <h1 class="title">Contact Me</h1>
-      <div class="contact-info-upper-container">
-        <div class="contact-info-container">
-          <img
-            src="./assets/email.png"
-            alt="Email icon"
-            class="icon contact-icon email-icon"
-          />
-          <p><a href="mailto:m.guvercin34@gmail.com">m.guvercin34@gmail.com</a></p>
-        </div>
-        <div class="contact-info-container">
-          <img
-            src="./assets/linkedin.png"
-            alt="LinkedIn icon"
-            class="icon contact-icon"
-          />
-          <p><a href="https://www.linkedin.com/in/meguvercin/">LinkedIn</a></p>
-        </div>
-      </div>
-    </section>
-    <footer>
-      <nav>
-        <div class="nav-links-container">
-          <ul class="nav-links">
-            <li><a href="#about">About</a></li>
-            <li><a href="#experience">Experience</a></li>
-            <li><a href="#projects">Projects</a></li>
-            <li><a href="#contact">Contact</a></li>
+          <div>
+            <dt>Data</dt>
+            <dd>SQL Server, T-SQL, stored procedures, query optimization</dd>
+          </div>
+          <div>
+            <dt>Building with AI</dt>
+            <dd>Claude Code, Cursor, GitHub Copilot, ChatGPT, prompt and agent workflows</dd>
+          </div>
+          <div>
+            <dt>Generative media</dt>
+            <dd>Google Flow, Gemini, ElevenLabs, Fish Audio</dd>
+          </div>
+          <div>
+            <dt>Also</dt>
+            <dd>Java, Python, C, Unity, React, Selenium, Karate, Postman, Git, Azure DevOps, Agile/Scrum</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="block" id="education" aria-labelledby="education-title">
+        <h2 class="block-title" id="education-title">Education</h2>
+        <div class="edu">
+          <div class="edu-main">
+            <h3>B.Sc. in Computer Engineering</h3>
+            <p><a href="https://www.dogus.edu.tr/">Doğuş University</a>, 2020 to 2025</p>
+          </div>
+          <ul class="certs">
+            <li>
+              AI Scholar, Artificial Intelligence and Technology Academy, Google, 2026
+            </li>
+            <li>
+              <a href="https://www.coursera.org/account/accomplishments/verify/T8F3ZFJFMCJE"
+                >Machine Learning, Stanford University, 2024</a
+              >
+            </li>
+            <li>
+              <a href="https://www.linkedin.com/in/meguvercin/details/certifications/"
+                >Python for Data Science and Machine Learning, Miuul, 2024</a
+              >
+            </li>
+            <li>C Programming, 42 Kocaeli, 2023</li>
+            <li>GDG on Campus Doğuş, software development team lead, 2024</li>
           </ul>
         </div>
-      </nav>
-      <p>Copyright &#169; 2024 Mehmet Emin Güvercin. All Rights Reserved.</p>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title">Let's talk</h2>
+        <p>Working on a backend or AI-native product and need another developer? Write to me.</p>
+        <div class="contact-mail-row">
+          <a class="contact-mail" href="mailto:m.guvercin34@gmail.com">m.guvercin34@gmail.com</a>
+          <button class="copy-mail" type="button" data-email="m.guvercin34@gmail.com">Copy address</button>
+          <span class="copy-status" role="status" aria-live="polite"></span>
+        </div>
+        <ul class="contact-links">
+          <li><a href="https://www.linkedin.com/in/meguvercin/">LinkedIn</a></li>
+          <li><a href="https://github.com/meguvercin">GitHub</a></li>
+          <li><a href="./assets/Mehmet_Emin_Guvercin_CV.pdf" download>CV (PDF)</a></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>© <span id="year">2026</span> Mehmet Emin Güvercin</p>
     </footer>
+
     <script src="script.js"></script>
   </body>
 </html>
-<style>
-    @media screen and(max-width: 1166px) {
-    .yapayzekagifi1{
-      opacity: 0.5;
-      width: 100%;
-      height: 700px;
-      object-fit: cover;
-      z-index: 1;
-    }
-  }
-</style>
