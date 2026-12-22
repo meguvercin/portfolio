@@ -1,3 +1,4 @@
+/* © 2026 Mehmet Emin Güvercin, meguvercin.com. All rights reserved. See LICENSE. */
 document.getElementById("year").textContent = new Date().getFullYear();
 
 (function intro() {
@@ -37,6 +38,36 @@ document.getElementById("year").textContent = new Date().getFullYear();
   el.addEventListener("touchmove", finish, { passive: true });
   document.addEventListener("keydown", onKey);
   setTimeout(finish, 3100);
+})();
+
+(function tour() {
+  var stage = document.querySelector(".tour-stage");
+  if (!stage) return;
+
+  // Pointing at a floor lights up both the floor and its label.
+  var links = document.querySelectorAll(".tour [data-floor]");
+  function mark(floor) {
+    links.forEach(function (a) { a.classList.toggle("is-on", a.dataset.floor === floor); });
+  }
+  links.forEach(function (a) {
+    a.addEventListener("pointerenter", function () { mark(a.dataset.floor); });
+    a.addEventListener("pointerleave", function () { mark(null); });
+    a.addEventListener("focus", function () { mark(a.dataset.floor); });
+    a.addEventListener("blur", function () { mark(null); });
+  });
+
+  // The film loads and starts from the dark when it is in view, and rests off screen.
+  var video = stage.querySelector("video");
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  new IntersectionObserver(function (entries) {
+    if (entries[entries.length - 1].isIntersecting) {
+      if (!video.src) video.src = video.dataset.src;
+      var playing = video.play();
+      if (playing && playing.catch) playing.catch(function () {});
+    } else {
+      video.pause();
+    }
+  }, { threshold: 0.35 }).observe(stage);
 })();
 
 (function copyMail() {

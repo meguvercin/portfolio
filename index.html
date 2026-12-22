@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- © 2026 Mehmet Emin Güvercin, meguvercin.com. All rights reserved. See LICENSE. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -13,7 +14,13 @@
       property="og:description"
       content=".NET and SQL Server services for ERP, SAP and e-invoicing. Side projects: a football management game and AI-produced YouTube channels."
     />
-    <meta property="og:image" content="https://meguvercin.com/assets/mehmet.jpg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://meguvercin.com/" />
+    <meta property="og:image" content="https://meguvercin.com/assets/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://meguvercin.com/" />
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="./assets/fonts/schibsted-grotesk-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
@@ -92,12 +99,42 @@
           </li>
           <li>
             <strong>Shipping:</strong> Büyük Başkan, a football management game, heading to
-            the App Store in November 2026.
+            the App Store in January 2027.
           </li>
           <li>
             <strong>Running:</strong> monetized YouTube channels produced with my own AI
             video pipeline.
           </li>
+        </ul>
+      </section>
+
+      <section class="tour" aria-labelledby="tour-title">
+        <h2 class="tour-title" id="tour-title">Pick a floor</h2>
+        <div class="tour-stage">
+          <video
+            class="tour-video"
+            poster="./assets/building.webp"
+            width="1440"
+            height="1116"
+            muted
+            loop
+            playsinline
+            preload="none"
+            aria-hidden="true"
+            data-src="./assets/building.mp4"
+          ></video>
+          <svg class="tour-map" viewBox="0 0 1660 1286" aria-hidden="true">
+            <a href="#buyuk-baskan" tabindex="-1" data-floor="roof"><polygon points="292,392 345,292 470,196 466,140 1312,200 1312,350 1360,364 1192,492" /></a>
+            <a href="#pipeline" tabindex="-1" data-floor="studio"><polygon points="308,462 1178,556 1178,724 308,628" /></a>
+            <a href="#work" tabindex="-1" data-floor="work"><polygon points="308,645 1178,742 1178,938 308,840" /></a>
+            <a href="#skills" tabindex="-1" data-floor="server"><polygon points="308,860 1178,955 1178,1132 308,1034" /></a>
+          </svg>
+        </div>
+        <ul class="tour-floors">
+          <li><a href="#buyuk-baskan" data-floor="roof"><strong>Roof</strong> Büyük Başkan, the football game</a></li>
+          <li><a href="#pipeline" data-floor="studio"><strong>Studio</strong> The AI video pipeline</a></li>
+          <li><a href="#work" data-floor="work"><strong>Ground floor</strong> ERP and SAP services at work</a></li>
+          <li><a href="#skills" data-floor="server"><strong>Basement</strong> The stack everything runs on</a></li>
         </ul>
       </section>
 
@@ -200,10 +237,10 @@
         <h2 class="block-title" id="projects-title">Projects</h2>
         <div class="project-list">
 
-        <article class="project project-feature">
+        <article class="project project-feature" id="buyuk-baskan">
           <div class="project-head">
             <h3>Büyük Başkan</h3>
-            <p class="project-status">App Store launch in November 2026, Google Play after</p>
+            <p class="project-status">App Store launch in January 2027, Google Play after</p>
           </div>
           <p class="project-summary">
             A football management game for mobile, built in Unity with C#. You build up a club
@@ -216,9 +253,17 @@
             <li>Limited-edition collectible cards and a transfer market</li>
             <li>Built with Cursor, GitHub Copilot, Claude and ChatGPT for fast iteration</li>
           </ul>
+          <img
+            class="project-art"
+            src="./assets/stadium.webp"
+            width="1200"
+            height="541"
+            loading="lazy"
+            alt="A small model stadium at night with a match in progress under floodlights"
+          />
         </article>
 
-        <article class="project">
+        <article class="project" id="pipeline">
           <div class="project-head">
             <h3>AI video production pipeline</h3>
             <p class="project-status">Running since April 2026, monetized</p>
@@ -248,6 +293,35 @@
             <li>Text-to-speech voice-over, speech-to-text and subtitles in several languages</li>
             <li>Formats iterated on real performance data</li>
           </ul>
+        </article>
+
+        <article class="project">
+          <div class="project-head">
+            <h3>E-commerce order system</h3>
+            <p class="project-status">n11 TalentHub bootcamp final project</p>
+          </div>
+          <p class="project-summary">
+            Eight Spring Boot services behind an API gateway. Orders and payments talk over
+            RabbitMQ, products are cached in Redis, and each service with data owns its own
+            PostgreSQL database.
+          </p>
+          <p class="project-links">
+            <a href="https://github.com/meguvercin/n11-bitirme-projesi">Code on GitHub</a>
+          </p>
+        </article>
+
+        <article class="project">
+          <div class="project-head">
+            <h3>Student automation system</h3>
+            <p class="project-status">.NET 9 and PostgreSQL</p>
+          </div>
+          <p class="project-summary">
+            A school management API with roles, grades, attendance and GPA reports, and a
+            Blazor front end.
+          </p>
+          <p class="project-links">
+            <a href="https://github.com/meguvercin/Student-Automation-System">Code on GitHub</a>
+          </p>
         </article>
 
         <article class="project">
@@ -337,7 +411,7 @@
     </main>
 
     <footer class="footer">
-      <p>© <span id="year">2026</span> Mehmet Emin Güvercin</p>
+      <p>© <span id="year">2026</span> Mehmet Emin Güvercin. All rights reserved.</p>
     </footer>
 
     <script src="script.js"></script>

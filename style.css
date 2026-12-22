@@ -1,3 +1,4 @@
+/* © 2026 Mehmet Emin Güvercin, meguvercin.com. All rights reserved. See LICENSE. */
 @font-face {
   font-family: "Schibsted Grotesk";
   font-style: normal;
@@ -367,6 +368,84 @@ main {
   font-weight: 700;
 }
 
+/* The building: every floor is a link to its section */
+.tour {
+  padding: clamp(3rem, 6vw, 4.5rem) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.tour-title {
+  font-size: var(--step-2);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.tour-stage {
+  position: relative;
+  max-width: 60rem;
+  margin: 1rem auto 0;
+}
+
+/* The film is rendered on white and multiplied onto the page colour */
+.tour-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+.tour-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tour-map a {
+  outline: none;
+}
+
+.tour-map polygon {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 7;
+  stroke-linejoin: round;
+  transition: stroke 160ms ease;
+}
+
+.tour-map .is-on polygon {
+  stroke: var(--marker);
+}
+
+.tour-floors {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.tour-floors a {
+  display: block;
+  height: 100%;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.4;
+  transition: background-color 160ms ease;
+}
+
+.tour-floors strong {
+  display: block;
+  font-weight: 700;
+}
+
+.tour-floors a.is-on {
+  background: var(--marker);
+}
+
 /* Section blocks: heading column on the left, content on the right */
 .block {
   display: grid;
@@ -515,6 +594,11 @@ main {
   font-weight: 900;
 }
 
+.project-art {
+  width: 100%;
+  margin-top: 1.5rem;
+}
+
 .project-links {
   margin-top: 1rem;
   display: flex;
@@ -633,6 +717,10 @@ main {
 
 /* Tablet */
 @media (max-width: 900px) {
+  .tour-floors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .hero {
     grid-template-columns: 1fr;
   }
@@ -660,6 +748,11 @@ main {
 
 /* Phone */
 @media (max-width: 640px) {
+  .tour-floors {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+
   .topbar {
     gap: 1rem;
   }
