@@ -53,7 +53,7 @@
   var ornek = false;
 
   /* API saniyede en fazla 4 isteğe izin veriyor, istekler sırayla gidiyor. */
-  async function getir(yol, bas, son) {
+  async function getir(yol, bas, son, sayfalar) {
     if (ornek) return ornekVeri(yol, bas, son);
     for (var deneme = 0; deneme < 4; deneme++) {
       var bekle = sonIstek + 280 - Date.now();
@@ -61,7 +61,7 @@
       sonIstek = Date.now();
       var r;
       try {
-        r = await fetch(API + yol + "?limit=100&start=" + encodeURIComponent(bas.toISOString()) + "&end=" + encodeURIComponent(son.toISOString()), {
+        r = await fetch(API + yol + "?limit=100&start=" + encodeURIComponent(bas.toISOString()) + "&end=" + encodeURIComponent(son.toISOString()) + (sayfalar && sayfalar.length ? "&include_paths=" + sayfalar.join(",") : ""), {
           headers: { "Authorization": "Bearer " + anahtar, "Content-Type": "application/json" },
           cache: "no-store"
         });
@@ -90,13 +90,14 @@
   }
 
   function topla(hits) {
-    var t = { ziyaret: 0, gunler: {}, saatler: new Array(24).fill(0), tik: {} };
+    var t = { ziyaret: 0, gunler: {}, saatler: new Array(24).fill(0), tik: {}, sayfalar: [] };
     (hits.hits || []).forEach(function (h) {
       if (h.event) {
         if (h.path !== TEST) t.tik[h.path] = (t.tik[h.path] || 0) + h.count;
         return;
       }
       t.ziyaret += h.count;
+      if (h.path_id) t.sayfalar.push(h.path_id); /* halkalar yalnızca sayfaları saysın, tıklamaları değil */
       (h.stats || []).forEach(function (s) {
         t.gunler[s.day] = (t.gunler[s.day] || 0) + gunluk(s);
         (s.hourly || []).forEach(function (v, i) { t.saatler[i] += v; });
@@ -477,7 +478,7 @@
       ];
       for (var i = 0; i < isler.length; i++) {
         var v;
-        try { v = await getir(isler[i][0], a.bas, a.son); }
+        try { v = t.ziyaret ? await getir(isler[i][0], a.bas, a.son, t.sayfalar) : { stats: [] }; }
         catch (e) { if (e.message === "anahtar") throw e; v = { stats: [] }; }
         if (no !== sira) return;
         isler[i][1](v);
