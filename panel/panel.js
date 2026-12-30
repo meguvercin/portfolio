@@ -5,18 +5,20 @@
   var API = "https://meguvercin.goatcounter.com/api/v0/stats/";
   var ANAHTAR = "panel-anahtar";
   var DONEM = "panel-donem";
-  var ILK_GUN = new Date(2026, 11, 30);
-  var TEST = "kurulum-testi";
+  var VERI = "panel-veri";
   var SAYMA = "skipgc"; /* GoatCounter bu değer "t" iken tarayıcıyı saymaz */
   var SAY_IZNI = "panel-beni-say";
+  var ILK_GUN = new Date(2026, 11, 30);
+  var TEST = "kurulum-testi";
+  var TAZE = 5 * 60 * 1000;
 
   var DONEMLER = [
-    { id: "bugun", ad: "Bugün", cumle: "Bugün", gun: 1 },
-    { id: "7", ad: "7 gün", cumle: "Son 7 günde", gun: 7 },
-    { id: "30", ad: "30 gün", cumle: "Son 30 günde", gun: 30 },
-    { id: "90", ad: "90 gün", cumle: "Son 90 günde", gun: 90 },
-    { id: "365", ad: "1 yıl", cumle: "Son 1 yılda", gun: 365 },
-    { id: "hepsi", ad: "Tümü", cumle: "Baştan beri", gun: 0 }
+    { id: "bugun", ad: "Bugün", tabela: "Bugün", onceki: "Dün", cumle: "Bugün", gun: 1 },
+    { id: "7", ad: "7 gün", tabela: "Son 7 gün", onceki: "Önceki 7 gün", cumle: "Son 7 günde", gun: 7 },
+    { id: "30", ad: "30 gün", tabela: "Son 30 gün", onceki: "Önceki 30", cumle: "Son 30 günde", gun: 30 },
+    { id: "90", ad: "90 gün", tabela: "Son 90 gün", onceki: "Önceki 90", cumle: "Son 90 günde", gun: 90 },
+    { id: "365", ad: "1 yıl", tabela: "Son 1 yıl", onceki: "Önceki yıl", cumle: "Son 1 yılda", gun: 365 },
+    { id: "hepsi", ad: "Tümü", tabela: "Baştan beri", cumle: "Baştan beri", gun: 0 }
   ];
 
   var IL = {
@@ -24,12 +26,9 @@
     Balikesir: "Balıkesir", Canakkale: "Çanakkale", Tekirdag: "Tekirdağ", Sanliurfa: "Şanlıurfa", Kutahya: "Kütahya",
     Kirklareli: "Kırklareli", Duzce: "Düzce", Usak: "Uşak", Aydin: "Aydın", Elazig: "Elazığ", Adiyaman: "Adıyaman"
   };
+  var KAMPANYA = { "cv": "Başvurularda kullandığın CV", "cv-site": "Siteden indirilen CV" };
 
-  var KAMPANYA = {
-    "cv": "Başvurularda kullandığın CV",
-    "cv-site": "Siteden indirilen CV"
-  };
-
+  /* ---------- küçük yardımcılar ---------- */
   function $(id) { return document.getElementById(id); }
   function el(tag, sinif, metin) {
     var e = document.createElement(tag);
@@ -37,39 +36,54 @@
     if (metin !== undefined) e.textContent = metin;
     return e;
   }
+  function koy(kutu, cocuklar) { kutu.replaceChildren.apply(kutu, cocuklar); }
   function sayi(n) { return n.toLocaleString("tr-TR"); }
   function gunEkle(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
   function anahtarGun(d) {
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
   function bicim(d, secenek) { return d.toLocaleDateString("tr-TR", secenek); }
+  function bekle(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function oku(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function yaz(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
 
+  /* ---------- durum ---------- */
   var anahtar = oku(ANAHTAR);
   var secili = DONEMLER.find(function (d) { return d.id === oku(DONEM); }) || DONEMLER[1];
-  var sira = 0;
-  var sonIstek = 0;
+  var gercek = null;
+  try { gercek = JSON.parse(oku(VERI)); if (!gercek || gercek.s !== 1) gercek = null; } catch (e) { gercek = null; }
+  var ornekVeri = null;
   var ornek = false;
+  var sira = 0;
+  var cizilen = "";
 
-  /* API saniyede en fazla 4 isteğe izin veriyor, istekler sırayla gidiyor. */
+  function veri() { return ornek ? ornekVeri : gercek; }
+  function ilkGun() { return ornek ? gunEkle(new Date(), -400) : ILK_GUN; }
+
+  /* ---------- sunucu ---------- */
+  /* API saniyede en fazla 4 isteğe izin veriyor: dördü birden gider, sonrakiler sırasını bekler. */
+  var gidenler = [];
+  async function siraAl() {
+    for (;;) {
+      var simdi = Date.now();
+      gidenler = gidenler.filter(function (t) { return simdi - t < 1050; });
+      if (gidenler.length < 4) { gidenler.push(simdi); return; }
+      await bekle(gidenler[0] + 1055 - simdi);
+    }
+  }
   async function getir(yol, bas, son, sayfalar) {
-    if (ornek) return ornekVeri(yol, bas, son);
+    var adres = API + yol + "?limit=100&start=" + encodeURIComponent(bas.toISOString()) + "&end=" + encodeURIComponent(son.toISOString()) +
+      (sayfalar && sayfalar.length ? "&include_paths=" + sayfalar.join(",") : "");
     for (var deneme = 0; deneme < 4; deneme++) {
-      var bekle = sonIstek + 280 - Date.now();
-      if (bekle > 0) await new Promise(function (r) { setTimeout(r, bekle); });
-      sonIstek = Date.now();
+      await siraAl();
       var r;
       try {
-        r = await fetch(API + yol + "?limit=100&start=" + encodeURIComponent(bas.toISOString()) + "&end=" + encodeURIComponent(son.toISOString()) + (sayfalar && sayfalar.length ? "&include_paths=" + sayfalar.join(",") : ""), {
-          headers: { "Authorization": "Bearer " + anahtar, "Content-Type": "application/json" },
-          cache: "no-store"
-        });
+        r = await fetch(adres, { headers: { "Authorization": "Bearer " + anahtar, "Content-Type": "application/json" }, cache: "no-store" });
       } catch (e) {
-        if (deneme < 3) { await new Promise(function (c) { setTimeout(c, 1200); }); continue; }
+        if (deneme < 3) { await bekle(1200); continue; }
         throw new Error("baglanti");
       }
-      if (r.status === 429) { await new Promise(function (c) { setTimeout(c, 1200); }); continue; }
+      if (r.status === 429) { await bekle(1200); continue; }
       if (r.status === 401 || r.status === 403) throw new Error("anahtar");
       if (!r.ok) throw new Error("sunucu");
       return r.json();
@@ -77,101 +91,152 @@
     throw new Error("baglanti");
   }
 
-  function aralik(d) {
-    var simdi = new Date();
-    var bugun = new Date(simdi.getFullYear(), simdi.getMonth(), simdi.getDate());
-    var yarin = gunEkle(bugun, 1);
-    var bas = d.gun ? gunEkle(bugun, 1 - d.gun) : ILK_GUN;
-    return { bas: bas, son: new Date(yarin.getTime() - 1000), gun: Math.round((yarin - bas) / 864e5) };
-  }
+  function gunSonu(d) { return new Date(gunEkle(d, 1).getTime() - 1000); }
 
-  function gunluk(s) {
-    return s.daily || (s.hourly || []).reduce(function (a, b) { return a + b; }, 0);
-  }
-
-  function topla(hits) {
-    var t = { ziyaret: 0, gunler: {}, saatler: new Array(24).fill(0), tik: {}, sayfalar: [] };
-    (hits.hits || []).forEach(function (h) {
-      if (h.event) {
-        if (h.path !== TEST) t.tik[h.path] = (t.tik[h.path] || 0) + h.count;
-        return;
-      }
-      t.ziyaret += h.count;
-      if (h.path_id) t.sayfalar.push(h.path_id); /* halkalar yalnızca sayfaları saysın, tıklamaları değil */
-      (h.stats || []).forEach(function (s) {
-        t.gunler[s.day] = (t.gunler[s.day] || 0) + gunluk(s);
-        (s.hourly || []).forEach(function (v, i) { t.saatler[i] += v; });
+  /* Tek istekle baştan beri olan bütün günler gelir. Dönemler ve önceki dönemler cihazda hesaplanır. */
+  async function gunleriGetir() {
+    var h = await getir("hits", ILK_GUN, gunSonu(new Date()));
+    var y = { s: 1, z: Date.now(), gunler: {}, tik: {}, sayfalar: [], ozel: (gercek && gercek.ozel) || {} };
+    (h.hits || []).forEach(function (x) {
+      if (x.event && x.path === TEST) return;
+      if (!x.event && x.path_id) y.sayfalar.push(x.path_id);
+      (x.stats || []).forEach(function (s) {
+        var saat = s.hourly || [];
+        var n = s.daily || saat.reduce(function (a, b) { return a + b; }, 0);
+        if (!n) return;
+        if (x.event) {
+          var t = y.tik[x.path] || (y.tik[x.path] = {});
+          t[s.day] = (t[s.day] || 0) + n;
+          return;
+        }
+        var g = y.gunler[s.day] || (y.gunler[s.day] = { n: 0, s: new Array(24).fill(0) });
+        g.n += n;
+        saat.forEach(function (v, i) { g.s[i] += v; });
       });
+    });
+    gercek = y;
+  }
+
+  async function ayrintiGetir(d, zorla) {
+    var a = aralik(d);
+    var k = anahtarGun(a.bas) + "_" + anahtarGun(a.son);
+    function taze(o) { return o && o.k === k && Date.now() - o.z < TAZE; }
+    if (!zorla) {
+      if (taze(gercek.ozel[d.id])) return;
+      var es = Object.keys(gercek.ozel).map(function (i) { return gercek.ozel[i]; }).find(taze);
+      if (es) { gercek.ozel[d.id] = es; return; }
+    }
+    var o = { k: k, z: Date.now(), ref: [], ulke: [], il: [], cihaz: [], kampanya: [] };
+    if (hesapla(a.bas, a.son).ziyaret) {
+      var isler = { ref: "toprefs", ulke: "locations", il: "locations/TR", cihaz: "sizes", kampanya: "campaigns" };
+      await Promise.all(Object.keys(isler).map(async function (i) {
+        try {
+          var v = await getir(isler[i], a.bas, a.son, gercek.sayfalar);
+          o[i] = (v.stats || []).map(function (s) { return [s.id || "", s.name || "", s.count]; });
+        } catch (e) {
+          if (e.message === "anahtar") throw e;
+          if (gercek.ozel[d.id]) o[i] = gercek.ozel[d.id][i];
+        }
+      }));
+    }
+    gercek.ozel[d.id] = o;
+  }
+
+  /* ---------- hesap ---------- */
+  function aralik(d) {
+    var b = new Date();
+    var bugun = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+    var bas = d.gun ? gunEkle(bugun, 1 - d.gun) : ilkGun();
+    var ilk = ilkGun();
+    return { istenen: bas, bas: bas < ilk ? ilk : bas, son: gunSonu(bugun), bugun: bugun };
+  }
+  function hesapla(bas, son) {
+    var v = veri();
+    var t = { ziyaret: 0, saatler: new Array(24).fill(0), tik: {} };
+    if (!v) return t;
+    var b = anahtarGun(bas), s = anahtarGun(son);
+    Object.keys(v.gunler).forEach(function (g) {
+      if (g < b || g > s) return;
+      t.ziyaret += v.gunler[g].n;
+      v.gunler[g].s.forEach(function (n, i) { t.saatler[i] += n; });
+    });
+    Object.keys(v.tik).forEach(function (p) {
+      var n = 0;
+      Object.keys(v.tik[p]).forEach(function (g) { if (g >= b && g <= s) n += v.tik[p][g]; });
+      if (n) t.tik[p] = n;
     });
     return t;
   }
+  function tikSay(t, desen) {
+    return Object.keys(t.tik).reduce(function (n, k) { return n + (desen.test(k) ? t.tik[k] : 0); }, 0);
+  }
 
-  function dilimler(d, a, t) {
+  function gunDilimleri(d, a) {
+    var v = veri();
     var liste = [];
-    if (d.id === "bugun") {
-      for (var h = 0; h < 24; h++) {
-        var s = String(h).padStart(2, "0") + ":00";
-        liste.push({ ad: "Saat " + s, etiket: h % 6 === 0 ? s : "", v: t.saatler[h] });
-      }
-      return liste;
-    }
-    var aylik = a.gun > 180;
-    var adim = aylik ? 0 : a.gun > 45 ? 7 : 1;
-    var imlec = a.bas;
-    var bitis = new Date(a.son.getFullYear(), a.son.getMonth(), a.son.getDate());
-    while (imlec <= bitis) {
+    var bas = d.gun ? a.istenen : a.bas;
+    var gun = Math.round((gunEkle(a.bugun, 1) - bas) / 864e5);
+    var aylik = gun > 180;
+    var adim = gun > 45 ? 7 : 1;
+    var imlec = bas;
+    while (imlec <= a.bugun) {
       var sonraki = aylik ? new Date(imlec.getFullYear(), imlec.getMonth() + 1, 1) : gunEkle(imlec, adim);
-      var toplam = 0;
-      for (var g = imlec; g < sonraki && g <= bitis; g = gunEkle(g, 1)) toplam += t.gunler[anahtarGun(g)] || 0;
-      var ad = aylik
-        ? bicim(imlec, { month: "long", year: "numeric" })
-        : adim === 7
-          ? bicim(imlec, { day: "numeric", month: "long" }) + " haftası"
-          : bicim(imlec, { day: "numeric", month: "long", weekday: "long" });
-      var kisa = aylik ? bicim(imlec, { month: "short" }) : bicim(imlec, { day: "numeric", month: "short" });
-      liste.push({ ad: ad, etiket: kisa, v: toplam });
+      var n = 0;
+      for (var g = imlec; g < sonraki && g <= a.bugun; g = gunEkle(g, 1)) {
+        var x = v && v.gunler[anahtarGun(g)];
+        if (x) n += x.n;
+      }
+      liste.push({
+        ad: aylik ? bicim(imlec, { month: "long", year: "numeric" })
+          : adim === 7 ? bicim(imlec, { day: "numeric", month: "long" }) + " haftası"
+          : bicim(imlec, { day: "numeric", month: "long", weekday: "long" }),
+        etiket: aylik ? bicim(imlec, { month: "short" }) : gun === 7 ? bicim(imlec, { weekday: "short" }) : bicim(imlec, { day: "numeric", month: "short" }),
+        v: n
+      });
       imlec = sonraki;
     }
-    var her = Math.ceil(liste.length / 6);
+    var her = Math.ceil(liste.length / 7);
+    if (gun !== 7) her = Math.ceil(liste.length / 5);
     liste.forEach(function (x, i) { if ((liste.length - 1 - i) % her) x.etiket = ""; });
     return liste;
   }
-
-  function tavan(m) {
-    if (m <= 4) return 4;
-    var b = Math.pow(10, Math.floor(Math.log10(m)));
-    return [1, 2, 4, 6, 8, 10].map(function (k) { return k * b; }).find(function (x) { return x >= m && x % 2 === 0; }) || 10 * b;
+  function saatDilimleri(t) {
+    return t.saatler.map(function (n, h) {
+      var s = String(h).padStart(2, "0") + ":00";
+      return { ad: "Saat " + s, etiket: h % 6 === 0 ? s : "", v: n };
+    });
   }
 
-  function ciz(liste, id, tablo) {
-    var kutu = $(id);
-    kutu.replaceChildren();
-    var ust = tavan(Math.max.apply(null, liste.map(function (x) { return x.v; })));
+  /* ---------- çizim ---------- */
+  function sutunCiz(id, liste, tablo) {
+    var enCok = Math.max.apply(null, liste.map(function (x) { return x.v; }));
+    var ic = el("div", "cizim-ic" + (liste.length > 12 ? " sik" : ""));
     var alan = el("div", "sutunlar");
     alan.tabIndex = 0;
     alan.setAttribute("role", "img");
-    alan.setAttribute("aria-label", tablo ? "Ziyaret grafiği. Değerler aşağıdaki tabloda da var." : "Saatlere göre ziyaret. " + liste.filter(function (x) { return x.v; }).map(function (x) { return x.ad + ": " + x.v; }).join(", "));
-    var cerceve = el("div");
-    cerceve.style.cssText = "position:relative;height:100%";
-    [0, ust / 2, ust].forEach(function (v) {
-      var c = el("div", "izgara");
-      c.style.cssText = "left:0;bottom:" + (v / ust) * 100 + "%";
-      c.append(el("span", "", sayi(v)));
-      cerceve.append(c);
-    });
-    var ipucu = el("div", "ipucu");
-    ipucu.hidden = true;
+    alan.setAttribute("aria-label", liste.filter(function (x) { return x.v; }).map(function (x) { return x.ad + ": " + x.v; }).join(", ") || "Henüz ziyaret yok");
+    var isaret = false;
     var sutunlar = liste.map(function (x) {
       var s = el("div", "sutun");
       if (x.v) {
         var i = el("i");
-        i.style.height = Math.max((x.v / ust) * 100, 1.5) + "%";
+        var boy = Math.max((x.v / enCok) * 100, 2);
+        i.style.height = boy + "%";
         s.append(i);
+        if (x.v === enCok && !isaret) {
+          isaret = true;
+          s.classList.add("en");
+          var b = el("b", "", sayi(x.v));
+          b.style.bottom = boy + "%";
+          s.append(b);
+        }
       }
       if (x.etiket) s.append(el("em", "", x.etiket));
       alan.append(s);
       return s;
     });
+    var ipucu = el("div", "ipucu");
+    ipucu.hidden = true;
     var acik = -1;
     function goster(n) {
       if (acik >= 0) sutunlar[acik].classList.remove("secili");
@@ -198,10 +263,9 @@
       else return;
       e.preventDefault();
     });
-    cerceve.append(alan, ipucu);
-    kutu.append(cerceve);
-
-    if (tablo) $(tablo).replaceChildren.apply($(tablo), liste.map(function (x) {
+    ic.append(alan, el("div", "taban"), ipucu);
+    koy($(id), [ic]);
+    if (tablo) koy($(tablo), liste.map(function (x) {
       var tr = el("tr");
       tr.append(el("td", "", x.ad), el("td", "", sayi(x.v)));
       return tr;
@@ -217,66 +281,76 @@
     d.append(el("b", "", yuzde(n, hepsi)), el("span", "", sayi(n)));
     return d;
   }
+  function birlestir(cift) {
+    var t = {};
+    cift.forEach(function (c) { if (c[1]) t[c[0]] = (t[c[0]] || 0) + c[1]; });
+    return Object.keys(t).map(function (k) { return [k, t[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+  }
+  function toplami(l) { return l.reduce(function (n, c) { return n + c[1]; }, 0); }
 
-  /* Halka grafikler: en çok 4 dilim, gerisi "Diğer". Renk isme bağlı, sıraya değil. */
-  var RENKLER = ["#008a7a", "#f2a600", "#257de0", "#ee7fac", "#6a4ce2"];
-  var GRI = "#8a97a3";
-  var ACIK_GRI = "#bac4cd";
-  var BELIRSIZ = ["Bilinmiyor", "Doğrudan ya da bilinmiyor", "Diğer"];
+  function listele(id, cift, bos) {
+    var l = birlestir(cift);
+    if (!l.length) { koy($(id), [el("p", "bos", bos)]); return; }
+    var hepsi = toplami(l);
+    koy($(id), l.slice(0, 10).map(function (c) {
+      var s = el("div", "satir");
+      s.style.setProperty("--oran", (c[1] / l[0][1]) * 100 + "%");
+      s.append(el("span", "", c[0]), degerler(c[1], hepsi));
+      return s;
+    }));
+  }
+
+  /* Renk isme bağlı, sıraya değil: LinkedIn her dönemde sarı kalır. */
+  var RENKLER = ["#ffd21f", "#8fd0ff", "#0e2340", "#ffffff", "#ff9d6b"];
+  var GRI = { "Diğer": "#5f9074", "Bilinmiyor": "#a9c4b3", "Doğrudan ya da bilinmiyor": "#a9c4b3" };
   var SABIT = {
     "h-ref": ["LinkedIn", "Google", "GitHub", "Kariyer.net"],
-    "h-ulke": ["Türkiye", "Amerika Birleşik Devletleri", "Almanya", "Hollanda", "Birleşik Krallık"],
+    "h-ulke": ["Türkiye", "Almanya", "Amerika Birleşik Devletleri", "Hollanda", "Birleşik Krallık"],
     "h-cihaz": ["Telefon", "Bilgisayar", "Tablet"]
   };
-  var SVG = "http://www.w3.org/2000/svg";
+  function renkle(id, adlar) {
+    var bos = RENKLER.slice(), renk = {};
+    adlar.forEach(function (a) {
+      if (GRI[a]) { renk[a] = GRI[a]; return; }
+      var i = SABIT[id].indexOf(a);
+      if (i >= 0) { renk[a] = RENKLER[i]; bos = bos.filter(function (r) { return r !== RENKLER[i]; }); }
+    });
+    adlar.forEach(function (a) { if (!renk[a]) renk[a] = bos.shift() || GRI["Diğer"]; });
+    return renk;
+  }
   function svgEl(tag, nitelik) {
-    var e = document.createElementNS(SVG, tag);
+    var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
     Object.keys(nitelik).forEach(function (k) { e.setAttribute(k, nitelik[k]); });
     return e;
   }
 
-  function renkle(id, adlar) {
-    var sabit = SABIT[id];
-    var bos = RENKLER.slice();
-    var renk = {};
-    adlar.forEach(function (a) {
-      if (BELIRSIZ.indexOf(a) >= 0) { renk[a] = a === "Diğer" ? ACIK_GRI : GRI; return; }
-      var i = sabit.indexOf(a);
-      if (i >= 0) { renk[a] = RENKLER[i]; bos = bos.filter(function (r) { return r !== RENKLER[i]; }); }
-    });
-    adlar.forEach(function (a) { if (!renk[a]) renk[a] = bos.shift() || GRI; });
-    return renk;
-  }
-
   function halka(id, cift, bos) {
-    var kutu = $(id);
-    var birlesik = {};
-    cift.forEach(function (c) { if (c[1]) birlesik[c[0]] = (birlesik[c[0]] || 0) + c[1]; });
-    var sirali = Object.keys(birlesik).map(function (k) { return [k, birlesik[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    var sirali = birlestir(cift);
+    var satir = el("div", "halka-satir");
+    var sar = el("div", "halka");
+    var svg = svgEl("svg", { viewBox: "0 0 120 120", role: "img" });
+    var orta = el("div", "halka-orta");
+    sar.append(svg, orta);
+    satir.append(sar);
     if (!sirali.length) {
-      var yer = el("div", "halka bos-halka");
-      var bs = svgEl("svg", { viewBox: "0 0 120 120", "aria-hidden": "true" });
-      bs.append(svgEl("circle", { cx: 60, cy: 60, r: 48, fill: "none", stroke: "#d5dce2", "stroke-width": 16 }));
-      yer.append(bs);
-      kutu.replaceChildren(yer, el("p", "bos", bos));
+      svg.setAttribute("aria-hidden", "true");
+      svg.append(svgEl("circle", { cx: 60, cy: 60, r: 49, fill: "none", stroke: "rgba(0,0,0,0.18)", "stroke-width": 20 }));
+      koy($(id), [satir, el("p", "bos", bos)]);
       return;
     }
-    var hepsi = sirali.reduce(function (n, c) { return n + c[1]; }, 0);
+    var hepsi = toplami(sirali);
     var ilk = sirali.length > 5 ? sirali.slice(0, 4) : sirali;
     var kalan = sirali.slice(ilk.length);
     var dilim = ilk.slice();
-    if (kalan.length) dilim.push(["Diğer", kalan.reduce(function (n, c) { return n + c[1]; }, 0)]);
+    if (kalan.length) dilim.push(["Diğer", toplami(kalan)]);
     var renk = renkle(id, dilim.map(function (d) { return d[0]; }));
-
-    var sar = el("div", "halka");
-    var svg = svgEl("svg", { viewBox: "0 0 120 120", role: "img", "aria-label": dilim.map(function (d) { return d[0] + " " + yuzde(d[1], hepsi); }).join(", ") });
-    var orta = el("div", "halka-orta");
-    var R = 48, C = 2 * Math.PI * R, bosluk = dilim.length > 1 ? 2 : 0, yol = 0;
+    svg.setAttribute("aria-label", dilim.map(function (d) { return d[0] + " " + yuzde(d[1], hepsi); }).join(", "));
+    var C = 2 * Math.PI * 49, bosluk = dilim.length > 1 ? 2.5 : 0, yol = 0;
     var parcalar = dilim.map(function (d) {
       var uzun = (d[1] / hepsi) * C;
       var p = svgEl("circle", {
-        cx: 60, cy: 60, r: R, fill: "none", stroke: renk[d[0]], "stroke-width": 16,
-        "stroke-dasharray": Math.max(uzun - bosluk, 0.8) + " " + C, "stroke-dashoffset": -yol, transform: "rotate(-90 60 60)"
+        cx: 60, cy: 60, r: 49, fill: "none", stroke: renk[d[0]], "stroke-width": 20,
+        "stroke-dasharray": Math.max(uzun - bosluk, 1) + " " + C, "stroke-dashoffset": -yol, transform: "rotate(-90 60 60)"
       });
       yol += uzun;
       svg.append(p);
@@ -284,15 +358,14 @@
     });
     var liste = el("ul", "aciklama");
     var satirlar = dilim.map(function (d) {
-      var li = el("li");
-      var r = el("i");
+      var li = el("li"), r = el("i");
       r.style.background = renk[d[0]];
       li.append(r, el("span", "ad", d[0]), degerler(d[1], hepsi));
       liste.append(li);
       return li;
     });
     function sec(n) {
-      parcalar.forEach(function (p, i) { p.setAttribute("opacity", n < 0 || n === i ? 1 : 0.28); });
+      parcalar.forEach(function (p, i) { p.setAttribute("opacity", n < 0 || n === i ? 1 : 0.3); });
       satirlar.forEach(function (s, i) { s.classList.toggle("secili", n === i); });
       orta.replaceChildren(el("strong", "", n < 0 ? sayi(hepsi) : yuzde(dilim[n][1], hepsi)), el("span", "", n < 0 ? "ziyaret" : dilim[n][0]));
     }
@@ -303,68 +376,161 @@
       e.addEventListener("pointerleave", function (o) { if (o.pointerType === "mouse") sec(-1); });
     });
     sec(-1);
-    sar.append(svg, orta);
-    kutu.replaceChildren(sar, liste);
+    var hepsiKutu = [satir, liste];
     if (kalan.length) {
-      var ayrinti = el("details", "tablo");
-      ayrinti.append(el("summary", "", "Diğerinin içindekiler"));
-      var alt = el("ul", "aciklama");
+      var ayrinti = el("details", "tablo"), alt = el("ul", "aciklama");
       kalan.slice(0, 20).forEach(function (d) {
         var li = el("li");
         li.append(el("span", "ad", d[0]), degerler(d[1], hepsi));
         alt.append(li);
       });
-      ayrinti.append(alt);
-      kutu.append(ayrinti);
+      ayrinti.append(el("summary", "", "Diğerinin içindekiler"), alt);
+      hepsiKutu.push(ayrinti);
     }
+    koy($(id), hepsiKutu);
   }
 
-  function kutula(t) {
-    function say(desen) { return Object.keys(t.tik).reduce(function (n, k) { return n + (desen.test(k) ? t.tik[k] : 0); }, 0); }
-    var satir = [
-      ["Ziyaret", t.ziyaret, ""],
-      ["CV indirme", say(/^cv-indir/)],
-      ["Mail tıklaması", say(/^mail/)],
-      ["LinkedIn ve GitHub", say(/^(linkedin|github)/)]
-    ];
-    $("kutular").replaceChildren.apply($("kutular"), satir.map(function (s, i) {
-      var d = el("div");
-      var not = i === 0 ? "peş peşe yenilemek sayıyı artırmaz" : t.ziyaret && s[1] ? "her 100 ziyarette " + sayi(Math.round((s[1] / t.ziyaret) * 100)) : "";
-      d.append(el("dt", "", s[0]), el("dd", "", sayi(s[1])), el("dd", "not", not));
-      return d;
+  /* ---------- adlar ---------- */
+  function tikAdi(p) {
+    if (/^cv-indir/.test(p)) return "CV indirme";
+    if (/^mail/.test(p)) return "Mail adresi";
+    return { "linkedin": "LinkedIn", "github": "GitHub profili", "github-futbol": "GitHub, futbol oyunu", "github-video": "GitHub, video hattı", "github-karakter": "GitHub, 3D karakterler", "github-n11": "GitHub, n11 projesi" }[p] || p;
+  }
+  function refAdi(s) {
+    var n = s[1];
+    if (!n || /unknown/i.test(n)) return "Doğrudan ya da bilinmiyor";
+    if (/linkedin|lnkd\.in/i.test(n)) return "LinkedIn";
+    if (/github/i.test(n)) return "GitHub";
+    if (/google/i.test(n)) return "Google";
+    if (/kariyer\.net/i.test(n)) return "Kariyer.net";
+    return n.replace(/^www\./, "");
+  }
+  var ulkeler;
+  try { ulkeler = new Intl.DisplayNames(["tr"], { type: "region" }); } catch (e) {}
+  function ulkeAdi(s) {
+    try { if (ulkeler && /^[A-Z]{2}$/.test(s[0])) return ulkeler.of(s[0]); } catch (e) {}
+    return s[1] && !/unknown/i.test(s[1]) ? s[1] : "Bilinmiyor";
+  }
+  function ilAdi(s) { return s[1] && !/unknown/i.test(s[1]) ? IL[s[1]] || s[1] : "Bilinmiyor"; }
+  function cihazAdi(s) {
+    var k = (s[0] + " " + s[1]).toLowerCase();
+    if (/phone/.test(k)) return "Telefon";
+    if (/tablet/.test(k)) return "Tablet";
+    if (/desktop|computer|monitor/.test(k)) return "Bilgisayar";
+    return "Bilinmiyor";
+  }
+  function ciftler(l, ad) { return (l || []).map(function (s) { return [ad(s), s[2]]; }); }
+
+  /* ---------- ekran ---------- */
+  function skorCiz(d, simdi, onceki, hazir) {
+    function taraf(sinif, ust, n) {
+      var t = el("div", "taraf " + sinif);
+      t.append(el("span", "", ust), el("b", "", hazir ? sayi(n) : "-"));
+      return t;
+    }
+    var uzun = Math.max(sayi(simdi).length, onceki === null ? 0 : sayi(onceki).length) > (onceki === null ? 4 : 2) ? "uzun" : "";
+    var parca = [taraf(uzun, d.tabela, simdi)];
+    if (onceki !== null) parca.push(el("div", "iki", ":"), taraf("konuk " + uzun, d.onceki, onceki));
+    koy($("skor"), parca);
+    $("skor-alt").textContent = "ziyaret";
+  }
+
+  function ciz() {
+    var v = veri(), d = secili, a = aralik(d);
+    var ay = v && v.ozel[d.id];
+    var imza = JSON.stringify([ornek, d.id, anahtarGun(a.son), v && [v.gunler, v.tik], ay && [ay.ref, ay.ulke, ay.il, ay.cihaz, ay.kampanya]]);
+    if (imza === cizilen) return;
+    cizilen = imza;
+
+    var t = hesapla(a.bas, a.son);
+    var oBas = d.gun ? gunEkle(a.istenen, -d.gun) : null;
+    var o = v && oBas && oBas >= ilkGun() ? hesapla(oBas, gunEkle(a.istenen, -1)) : null;
+    skorCiz(d, t.ziyaret, o ? o.ziyaret : null, !!v);
+    $("ozet").textContent = v ? d.cumle + " " + sayi(t.ziyaret) + " ziyaret" + (o ? ", önceki dönemde " + sayi(o.ziyaret) : "") : "Site paneli yükleniyor";
+
+    koy($("eylemler"), [["CV indirme", /^cv-indir/], ["mail tıklaması", /^mail/], ["LinkedIn ve GitHub", /^(linkedin|github)/]].map(function (e) {
+      var n = tikSay(t, e[1]), k = el("div");
+      k.append(el("b", "", v ? sayi(n) : "-"), el("span", "", e[0]));
+      if (o) k.append(el("small", "", "önceki " + sayi(tikSay(o, e[1]))));
+      else if (t.ziyaret >= 20 && n) k.append(el("small", "", "100'de " + sayi(Math.round((n / t.ziyaret) * 100))));
+      return k;
     }));
+
+    var saatlik = saatDilimleri(t);
+    sutunCiz("grafik", d.id === "bugun" ? saatlik : gunDilimleri(d, a), "tablo");
+    $("saat-bolumu").hidden = d.id === "bugun" || !t.ziyaret;
+    if (!$("saat-bolumu").hidden) sutunCiz("saat", saatlik);
+
+    var yok = ay ? "Henüz veri yok." : v && t.ziyaret ? "Yükleniyor" : "Henüz veri yok.";
+    ay = ay || {};
+    halka("h-ref", ciftler(ay.ref, refAdi), yok);
+    halka("h-ulke", ciftler(ay.ulke, ulkeAdi), yok);
+    halka("h-cihaz", ciftler(ay.cihaz, cihazAdi), yok);
+    listele("l-tik", Object.keys(t.tik).map(function (k) { return [tikAdi(k), t.tik[k]]; }), "Henüz tıklama yok.");
+    listele("l-il", ciftler(ay.il, ilAdi), yok);
+    listele("l-kampanya", ciftler((ay.kampanya || []).filter(function (s) { return s[1] !== TEST; }), function (s) { return KAMPANYA[s[1]] || s[1]; }),
+      "CV'ndeki linkten gelen olursa burada görünür.");
+
+    $("ornek-satiri").hidden = !v || (!ornek && t.ziyaret >= 10);
+    $("ornek-etiket").hidden = !ornek;
+    $("ornek").textContent = ornek ? "Gerçek verilere dön" : "Örnek veriyle göster";
   }
 
-  /* Örnek veri: site yeniyken grafiklerin nasıl görüneceğini göstermek için. Sunucuya gitmez. */
-  var ornekToplam = 0;
-  function ornekVeri(yol, bas, son) {
-    if (yol === "hits") {
-      var gunler = [], tik = [["cv-indir-giris", 0.11], ["mail-iletisim", 0.03], ["linkedin", 0.09], ["github", 0.05], ["github-futbol", 0.06], ["github-video", 0.04]];
-      var toplam = 0;
-      for (var g = new Date(bas); g <= son; g = gunEkle(g, 1)) {
-        var saat = new Array(24).fill(0), n = 0;
-        for (var h = 0; h < 24; h++) {
-          var agirlik = h < 8 ? 0.05 : h < 12 ? 0.8 : h < 14 ? 0.6 : h < 18 ? 1 : h < 23 ? 0.7 : 0.2;
-          saat[h] = Math.floor(agirlik * (((g.getDate() * 7 + h * 13 + g.getMonth() * 5) % 10) / 4.2));
-          n += saat[h];
-        }
-        toplam += n;
-        gunler.push({ day: anahtarGun(g), daily: n, hourly: saat });
+  function durumYaz(metin) {
+    $("durum").textContent = metin || (ornek
+      ? "Bu ekrandaki sayılar uydurma, yalnızca görünümü göstermek için."
+      : gercek ? "Son güncelleme " + new Date(gercek.z).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) + ". Sayım 30 Aralık 2026'da başladı." : "");
+  }
+
+  function donemDugmeleri() {
+    koy($("donemler"), DONEMLER.map(function (d) {
+      var b = el("button", "", d.ad);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(d === secili));
+      b.addEventListener("click", function () { secili = d; yaz(DONEM, d.id); donemDugmeleri(); ciz(); if (!ornek) yukle(false); });
+      return b;
+    }));
+    var s = $("donemler").querySelector("[aria-pressed=true]");
+    $("donemler").scrollLeft = s.offsetLeft - $("donemler").offsetWidth / 2;
+  }
+
+  /* Önce eldeki son veri çizilir, yenisi arkada gelir. Ekran hiçbir zaman soluklaşmaz. */
+  async function yukle(zorla) {
+    var no = ++sira;
+    ciz();
+    durumYaz();
+    if (ornek) return;
+    $("yenile").textContent = "Yenileniyor";
+    try {
+      if (zorla || !gercek || Date.now() - gercek.z > 60000) {
+        await gunleriGetir();
+        if (no !== sira) return;
+        ciz();
       }
-      ornekToplam = toplam;
-      return Promise.resolve({ hits: [{ path: "/", count: toplam, stats: gunler }].concat(tik.map(function (x) { return { path: x[0], event: true, count: Math.round(toplam * x[1]) }; })) });
+      await ayrintiGetir(secili, zorla);
+      yaz(VERI, JSON.stringify(gercek));
+      if (no !== sira) return;
+      ciz();
+      durumYaz();
+      $("yenile").textContent = "Yenile";
+      /* Diğer dönemler de hazır dursun ki geçişler anında olsun. */
+      for (var i = 0; i < DONEMLER.length; i++) {
+        await ayrintiGetir(DONEMLER[i], false);
+        if (no !== sira) return;
+      }
+      yaz(VERI, JSON.stringify(gercek));
+    } catch (e) {
+      if (no !== sira) return;
+      if (e.message === "anahtar") {
+        yaz(ANAHTAR, null);
+        anahtar = null;
+        girisGoster("Bu anahtar kabul edilmedi. Read statistics izni olan bir anahtar yapıştır.");
+        return;
+      }
+      durumYaz("Yeni sayılar alınamadı" + (gercek ? ", son bilinenler gösteriliyor" : "") + ". İnternetini kontrol edip Yenile'ye bas. Reklam engelleyici goatcounter.com adresini engelliyor olabilir.");
+    } finally {
+      if (no === sira) $("yenile").textContent = "Yenile";
     }
-    var s = {
-      "toprefs": [["linkedin.com", 46], ["", 21], ["google.com", 14], ["github.com", 11], ["kariyer.net", 5], ["bing.com", 2], ["t.co", 1]],
-      "locations": [["TR", 78], ["DE", 9], ["US", 6], ["NL", 4], ["GB", 2], ["FR", 1]],
-      "locations/TR": [["Istanbul", 52], ["Kocaeli", 11], ["Ankara", 8], ["Izmir", 5], ["Bursa", 2]],
-      "sizes": [["phone", 58], ["desktop", 39], ["tablet", 3]],
-      "campaigns": [["cv", 12], ["cv-site", 5]]
-    }[yol] || [];
-    var hedef = Math.round((ornekToplam * s.reduce(function (n, x) { return n + x[1]; }, 0)) / 100);
-    var olcekli = s.map(function (x) { return { id: x[0], name: x[0], count: Math.round((x[1] * ornekToplam) / 100) }; });
-    if (olcekli.length) olcekli[0].count += hedef - olcekli.reduce(function (n, x) { return n + x.count; }, 0);
-    return Promise.resolve({ stats: olcekli });
   }
 
   function cihazimYaz() {
@@ -375,133 +541,43 @@
     $("cihazim-dugme").textContent = disarida ? "Bu tarayıcıyı say" : "Bu tarayıcıyı sayma";
   }
 
-  function listele(id, cift, bos) {
-    var birlesik = {};
-    cift.forEach(function (c) { if (c[1]) birlesik[c[0]] = (birlesik[c[0]] || 0) + c[1]; });
-    var sirali = Object.keys(birlesik).map(function (k) { return [k, birlesik[k]]; })
-      .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 10);
-    var kutu = $(id);
-    if (!sirali.length) { kutu.replaceChildren(el("p", "bos", bos)); return; }
-    var enCok = sirali[0][1];
-    var hepsi = Object.keys(birlesik).reduce(function (n, k) { return n + birlesik[k]; }, 0);
-    kutu.replaceChildren.apply(kutu, sirali.map(function (c) {
-      var s = el("div", "satir");
-      s.style.setProperty("--oran", (c[1] / enCok) * 100 + "%");
-      s.append(el("span", "", c[0]), degerler(c[1], hepsi));
-      return s;
-    }));
-  }
-
-  function tikAdi(p) {
-    if (/^cv-indir/.test(p)) return "CV indirme";
-    if (/^mail/.test(p)) return "Mail adresi";
-    if (p === "linkedin") return "LinkedIn";
-    if (p === "github") return "GitHub profili";
-    return { "github-futbol": "GitHub, futbol oyunu", "github-video": "GitHub, video hattı", "github-karakter": "GitHub, 3D karakterler", "github-n11": "GitHub, n11 projesi" }[p] || p;
-  }
-  function refAdi(n) {
-    if (!n || /unknown/i.test(n)) return "Doğrudan ya da bilinmiyor";
-    if (/linkedin|lnkd\.in/i.test(n)) return "LinkedIn";
-    if (/github/i.test(n)) return "GitHub";
-    if (/google/i.test(n)) return "Google";
-    if (/kariyer\.net/i.test(n)) return "Kariyer.net";
-    if (/goatcounter/i.test(n)) return "GoatCounter";
-    return n.replace(/^www\./, "");
-  }
-  var ulkeler;
-  try { ulkeler = new Intl.DisplayNames(["tr"], { type: "region" }); } catch (e) {}
-  function ulkeAdi(s) {
-    try { if (ulkeler && /^[A-Z]{2}$/.test(s.id)) return ulkeler.of(s.id); } catch (e) {}
-    return s.name && !/unknown/i.test(s.name) ? s.name : "Bilinmiyor";
-  }
-  function cihazAdi(s) {
-    var k = ((s.id || "") + " " + (s.name || "")).toLowerCase();
-    if (/phone/.test(k)) return "Telefon";
-    if (/tablet/.test(k)) return "Tablet";
-    if (/desktop|computer|monitor/.test(k)) return "Bilgisayar";
-    return "Bilinmiyor";
-  }
-  function ciftler(veri, ad) { return (veri.stats || []).map(function (s) { return [ad(s), s.count]; }); }
-
-  function donemDugmeleri() {
-    $("donemler").replaceChildren.apply($("donemler"), DONEMLER.map(function (d) {
-      var b = el("button", "", d.ad);
-      b.type = "button";
-      b.setAttribute("aria-pressed", String(d === secili));
-      b.addEventListener("click", function () { secili = d; yaz(DONEM, d.id); donemDugmeleri(); yukle(); });
-      return b;
-    }));
-    var secilen = $("donemler").querySelector("[aria-pressed=true]");
-    $("donemler").scrollLeft = secilen.offsetLeft - $("donemler").offsetWidth / 2;
-  }
-
-  function farkMetni(d, simdiki, onceki) {
-    var f = simdiki - onceki;
-    var ne = d.id === "bugun" ? "Düne" : "Önceki " + d.ad.replace("gün", "güne").replace("yıl", "yıla");
-    if (!f) return ne + " göre değişmedi.";
-    return ne + " göre " + sayi(Math.abs(f)) + (f > 0 ? " fazla." : " az.");
-  }
-
-  async function yukle() {
-    var no = ++sira;
-    var d = secili;
-    var a = aralik(d);
-    $("govde").classList.add("bekle");
-    $("durum").textContent = "Yükleniyor";
-    try {
-      var t = topla(await getir("hits", a.bas, a.son));
-      if (no !== sira) return;
-      var cv = Object.keys(t.tik).reduce(function (n, k) { return n + (/^cv-indir/.test(k) ? t.tik[k] : 0); }, 0);
-      $("ozet").textContent = t.ziyaret
-        ? d.cumle + " " + sayi(t.ziyaret) + "\u00a0ziyaret, " + (cv ? sayi(cv) + "\u00a0CV\u00a0indirme" : "CV indiren olmadı")
-        : d.cumle + " ziyaret olmadı";
-      $("fark").textContent = "";
-      kutula(t);
-      ciz(dilimler(d, a, t), "grafik", "tablo");
-      $("saat-bolumu").hidden = d.id === "bugun" || !t.ziyaret;
-      if (!$("saat-bolumu").hidden) ciz(dilimler(DONEMLER[0], a, t), "saat");
-      $("ornek-satiri").hidden = !ornek && t.ziyaret >= 10;
-      $("ornek-etiket").hidden = !ornek;
-      $("ornek").textContent = ornek ? "Gerçek verilere dön" : "Örnek veriyle göster";
-      if (!t.ziyaret && !ornek) $("fark").textContent = "Grafikler ilk ziyaretle dolmaya başlar.";
-      listele("l-tik", Object.keys(t.tik).map(function (k) { return [tikAdi(k), t.tik[k]]; }), "Henüz tıklama yok.");
-
-      var isler = [
-        ["toprefs", function (v) { halka("h-ref", ciftler(v, function (s) { return refAdi(s.name); }), "Henüz veri yok."); }],
-        ["locations", function (v) { halka("h-ulke", ciftler(v, ulkeAdi), "Henüz veri yok."); }],
-        ["locations/TR", function (v) { listele("l-il", ciftler(v, function (s) { return s.name && !/unknown/i.test(s.name) ? IL[s.name] || s.name : "Bilinmiyor"; }), "Henüz veri yok."); }],
-        ["sizes", function (v) { halka("h-cihaz", ciftler(v, cihazAdi), "Henüz veri yok."); }],
-        ["campaigns", function (v) {
-          listele("l-kampanya", (v.stats || []).filter(function (s) { return s.name !== TEST; }).map(function (s) { return [KAMPANYA[s.name] || s.name, s.count]; }),
-            "CV'ndeki linkten gelen olursa burada görünür.");
-        }]
-      ];
-      for (var i = 0; i < isler.length; i++) {
-        var v;
-        try { v = t.ziyaret ? await getir(isler[i][0], a.bas, a.son, t.sayfalar) : { stats: [] }; }
-        catch (e) { if (e.message === "anahtar") throw e; v = { stats: [] }; }
-        if (no !== sira) return;
-        isler[i][1](v);
+  /* Site yeniyken dolu halini göstermek için uydurma sayılar. Sunucuya gitmez. */
+  function ornekUret() {
+    var v = { s: 1, z: Date.now(), gunler: {}, tik: {}, sayfalar: [], ozel: {} };
+    var bugun = new Date();
+    var oranlar = { "cv-indir-giris": 0.11, "mail-iletisim": 0.04, "linkedin": 0.09, "github": 0.05, "github-futbol": 0.07, "github-video": 0.04 };
+    Object.keys(oranlar).forEach(function (p) { v.tik[p] = {}; });
+    for (var i = 400; i >= 0; i--) {
+      var g = gunEkle(bugun, -i), k = anahtarGun(g), s = new Array(24).fill(0), n = 0;
+      for (var h = 0; h < 24; h++) {
+        var a = h < 8 ? 0.05 : h < 12 ? 0.8 : h < 14 ? 0.55 : h < 18 ? 1 : h < 23 ? 0.7 : 0.2;
+        var rast = ((g.getDate() * 73 + h * 131 + g.getMonth() * 57 + g.getDay() * 29) % 97) / 97;
+        s[h] = Math.floor(a * rast * (g.getDay() % 6 ? 2.6 : 1.7) * (1.25 - i / 500));
+        n += s[h];
       }
-      if (!ornek && d.gun && gunEkle(a.bas, -d.gun) >= ILK_GUN) {
-        var o = topla(await getir("hits", gunEkle(a.bas, -d.gun), new Date(a.bas.getTime() - 1000)));
-        if (no !== sira) return;
-        $("fark").textContent = farkMetni(d, t.ziyaret, o.ziyaret);
-      }
-      $("durum").textContent = ornek ? "Bu ekrandaki sayılar uydurma, yalnızca görünümü göstermek için." : "Son güncelleme " + new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) + ". Sayım 30 Aralık 2026'da başladı.";
-    } catch (e) {
-      if (no !== sira) return;
-      if (e.message === "anahtar") {
-        yaz(ANAHTAR, null);
-        anahtar = null;
-        girisGoster("Bu anahtar kabul edilmedi. Read statistics izni olan bir anahtar yapıştır.");
-        return;
-      }
-      $("ozet").textContent = "Veriler alınamadı";
-      $("durum").textContent = "İnternetini kontrol edip Yenile'ye bas. Reklam engelleyici goatcounter.com adresini engelliyor olabilir.";
-    } finally {
-      if (no === sira) $("govde").classList.remove("bekle");
+      v.gunler[k] = { n: n, s: s };
+      Object.keys(oranlar).forEach(function (p, j) {
+        var x = Math.floor(n * oranlar[p] + ((g.getDate() * 37 + j * 53) % 89) / 89);
+        if (x) v.tik[p][k] = x;
+      });
     }
+    ornekVeri = v;
+    var pay = {
+      ref: [["", "linkedin.com", 46], ["", "", 21], ["", "google.com", 14], ["", "github.com", 11], ["", "kariyer.net", 5], ["", "bing.com", 2], ["", "t.co", 1]],
+      ulke: [["TR", "", 78], ["DE", "", 9], ["US", "", 6], ["NL", "", 4], ["GB", "", 3]],
+      il: [["", "Istanbul", 52], ["", "Kocaeli", 11], ["", "Ankara", 8], ["", "Izmir", 5], ["", "Bursa", 2]],
+      cihaz: [["phone", "", 58], ["desktop", "", 39], ["tablet", "", 3]],
+      kampanya: [["", "cv", 12], ["", "cv-site", 5]]
+    };
+    DONEMLER.forEach(function (d) {
+      var ar = aralik(d), top = hesapla(ar.bas, ar.son).ziyaret, o = {};
+      Object.keys(pay).forEach(function (p) {
+        o[p] = pay[p].map(function (x) { return [x[0], x[1], Math.round((x[2] * top) / 100)]; });
+        var hedef = Math.round((top * pay[p].reduce(function (n, x) { return n + x[2]; }, 0)) / 100);
+        o[p][0][2] += hedef - o[p].reduce(function (n, x) { return n + x[2]; }, 0);
+      });
+      v.ozel[d.id] = o;
+    });
   }
 
   function girisGoster(hata) {
@@ -515,7 +591,7 @@
     if (oku(SAY_IZNI) !== "evet") yaz(SAYMA, "t");
     cihazimYaz();
     donemDugmeleri();
-    yukle();
+    yukle(false);
   }
 
   $("anahtar-formu").addEventListener("submit", function (e) {
@@ -527,15 +603,31 @@
     $("anahtar").value = "";
     panelGoster();
   });
-  $("yenile").addEventListener("click", yukle);
-  $("ornek").addEventListener("click", function () { ornek = !ornek; yukle(); });
+  $("yenile").addEventListener("click", function () { yukle(true); });
+  $("ornek").addEventListener("click", function () {
+    ornek = !ornek;
+    if (ornek) ornekUret();
+    yukle(false);
+  });
   $("cihazim-dugme").addEventListener("click", function () {
     var disarida = oku(SAYMA) === "t";
     yaz(SAYMA, disarida ? null : "t");
     yaz(SAY_IZNI, disarida ? "evet" : null);
     cihazimYaz();
   });
-  $("cikis").addEventListener("click", function () { sira++; ornek = false; yaz(ANAHTAR, null); anahtar = null; girisGoster(); });
+  $("cikis").addEventListener("click", function () {
+    sira++;
+    ornek = false;
+    [ANAHTAR, VERI].forEach(function (k) { yaz(k, null); });
+    anahtar = null;
+    gercek = null;
+    cizilen = "";
+    girisGoster();
+  });
+  /* Panel arka plandan geri açılınca sayılar kendiliğinden tazelensin. */
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && anahtar && !ornek && gercek && Date.now() - gercek.z > TAZE) yukle(false);
+  });
 
   if (anahtar) panelGoster(); else girisGoster();
 })();

@@ -9,101 +9,125 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://meguvercin.goatcounter.com; base-uri 'none'; form-action 'none'"
     />
-    <meta name="theme-color" content="#18232e" />
+    <meta name="theme-color" content="#0b1510" />
     <meta name="apple-mobile-web-app-title" content="Site paneli" />
     <title>Site paneli</title>
-    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="icon-180.png" />
-    <link rel="manifest" href="panel.webmanifest" />
-    <link rel="stylesheet" href="panel.css?v=7" />
+    <link rel="icon" href="icon-180.png?v=8" type="image/png" />
+    <link rel="apple-touch-icon" href="icon-180.png?v=8" />
+    <link rel="manifest" href="panel.webmanifest?v=8" />
+    <link rel="preconnect" href="https://meguvercin.goatcounter.com" crossorigin />
+    <link rel="preload" href="fonts/handjet-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="panel.css?v=8" />
   </head>
   <body>
     <main id="giris" class="giris" hidden>
-      <h1>Site paneli</h1>
-      <p>Bu sayfa yalnızca anahtarı olan kişiye istatistik gösterir. Anahtar bu cihazda saklanır, bir kez girmen yeterli.</p>
-      <form id="anahtar-formu">
-        <label for="anahtar">GoatCounter anahtarı</label>
-        <div class="giris-satir">
-          <input id="anahtar" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required />
-          <button type="submit">Paneli aç</button>
+      <div class="tabela"><p class="led led-orta">Site paneli</p></div>
+      <div class="saha">
+        <div class="giris-ic">
+          <p>Sayıları yalnızca anahtarı olan görür. Anahtar bu cihazda saklanır, bir kez girmen yeterli.</p>
+          <form id="anahtar-formu">
+            <label for="anahtar">GoatCounter anahtarı</label>
+            <div class="giris-satir">
+              <input id="anahtar" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required />
+              <button class="dugme" type="submit">Paneli aç</button>
+            </div>
+            <p id="giris-hata" class="hata" role="alert"></p>
+          </form>
+          <details>
+            <summary>Anahtarı nereden alırım?</summary>
+            <ol>
+              <li><a href="https://meguvercin.goatcounter.com/user/api" rel="noopener">GoatCounter'da API sayfasını</a> aç.</li>
+              <li>Name kutusuna <strong>panel</strong> yaz, yalnızca <strong>Read statistics</strong> kutusunu işaretle.</li>
+              <li>Kaydet, listede çıkan Token değerini kopyalayıp buraya yapıştır.</li>
+            </ol>
+          </details>
         </div>
-        <p id="giris-hata" class="hata" role="alert"></p>
-      </form>
-      <details>
-        <summary>Anahtarı nereden alırım?</summary>
-        <ol>
-          <li><a href="https://meguvercin.goatcounter.com/user/api" rel="noopener">GoatCounter'da API sayfasını</a> aç.</li>
-          <li>Name kutusuna <strong>panel</strong> yaz, yalnızca <strong>Read statistics</strong> kutusunu işaretle.</li>
-          <li>Kaydet, listede çıkan Token değerini kopyalayıp buraya yapıştır.</li>
-        </ol>
-      </details>
+      </div>
     </main>
 
     <main id="panel" hidden>
-      <header class="ust">
-        <div class="ust-ic">
-          <div class="ust-satir">
-            <a class="marka" href="https://meguvercin.com/">MEG</a>
-            <button id="yenile" class="sade" type="button">Yenile</button>
-          </div>
-          <h1 id="ozet" aria-live="polite">Yükleniyor</h1>
-          <p id="fark" class="fark"></p>
-          <p id="ornek-satiri" class="ornek-satiri" hidden>
-            <span id="ornek-etiket" class="ornek-etiket" hidden>Örnek veri, gerçek değil</span>
-            <button id="ornek" class="sade" type="button">Örnek veriyle göster</button>
-          </p>
-          <div id="donemler" class="donemler" role="group" aria-label="Dönem"></div>
+      <h1 id="ozet" class="gizli" aria-live="polite">Site paneli</h1>
+
+      <div class="tabela" aria-hidden="true">
+        <div id="skor" class="skor"></div>
+        <p id="skor-alt" class="led led-alt"></p>
+      </div>
+
+      <div class="kenar">
+        <div id="donemler" class="donemler" role="group" aria-label="Dönem"></div>
+      </div>
+
+      <div class="saha" id="saha">
+        <i class="kose k1"></i><i class="kose k2"></i><i class="kose k3"></i><i class="kose k4"></i>
+
+        <p id="ornek-satiri" class="ornek-satiri" hidden>
+          <span id="ornek-etiket" class="ornek-etiket" hidden>Örnek veri, gerçek değil</span>
+          <button id="ornek" class="sade" type="button">Örnek veriyle göster</button>
+        </p>
+
+        <div class="ust-yari">
+          <section aria-labelledby="b-tik">
+            <h2 id="b-tik">Gelenler ne yaptı</h2>
+            <div id="eylemler" class="eylemler"></div>
+          </section>
+          <section aria-labelledby="b-gun">
+            <h2 id="b-gun">Ziyaretler</h2>
+            <div id="grafik" class="cizim"></div>
+            <details class="tablo">
+              <summary>Tablo olarak göster</summary>
+              <table>
+                <thead><tr><th scope="col">Zaman</th><th scope="col">Ziyaret</th></tr></thead>
+                <tbody id="tablo"></tbody>
+              </table>
+            </details>
+          </section>
         </div>
-      </header>
 
-      <div class="govde" id="govde">
-        <dl class="kutular" id="kutular"></dl>
-
-        <section class="grafik" aria-labelledby="grafik-baslik">
-          <h2 id="grafik-baslik">Ziyaretler</h2>
-          <div id="grafik" class="cizim"></div>
-          <details class="tablo">
-            <summary>Tablo olarak göster</summary>
-            <table>
-              <thead><tr><th scope="col">Zaman</th><th scope="col">Ziyaret</th></tr></thead>
-              <tbody id="tablo"></tbody>
-            </table>
-          </details>
-        </section>
-
-        <div class="halkalar">
-          <section><h2>Nereden geldiler</h2><div id="h-ref"></div></section>
-          <section><h2>Hangi ülkeden</h2><div id="h-ulke"></div></section>
-          <section><h2>Hangi cihazla</h2><div id="h-cihaz"></div></section>
+        <div class="orta">
+          <section class="orta-ana" aria-labelledby="b-ref">
+            <h2 id="b-ref">Nereden geldiler</h2>
+            <div id="h-ref"></div>
+          </section>
+          <section class="orta-yan" aria-labelledby="b-ulke">
+            <h2 id="b-ulke">Hangi ülkeden</h2>
+            <div id="h-ulke"></div>
+          </section>
+          <section class="orta-yan" aria-labelledby="b-cihaz">
+            <h2 id="b-cihaz">Hangi cihazla</h2>
+            <div id="h-cihaz"></div>
+          </section>
         </div>
 
-        <section class="grafik saat" id="saat-bolumu" aria-labelledby="saat-baslik">
-          <h2 id="saat-baslik">Günün hangi saatinde</h2>
+        <section id="saat-bolumu" class="saat-bolumu" aria-labelledby="b-saat">
+          <h2 id="b-saat">Günün hangi saatinde</h2>
           <div id="saat" class="cizim kisa"></div>
         </section>
 
-        <div class="listeler">
+        <div class="alt-yari">
           <section><h2>Neye tıkladılar</h2><div id="l-tik"></div></section>
           <section><h2>Türkiye'de hangi il</h2><div id="l-il"></div></section>
           <section><h2>Özel linkler</h2><div id="l-kampanya"></div></section>
         </div>
 
-        <section class="cihazim" aria-labelledby="cihazim-baslik">
-          <h2 id="cihazim-baslik">Senin ziyaretlerin</h2>
+        <section class="ceza" aria-labelledby="b-ben">
+          <h2 id="b-ben">Senin ziyaretlerin</h2>
           <p id="cihazim-durum"></p>
-          <button id="cihazim-dugme" type="button"></button>
+          <button id="cihazim-dugme" class="dugme" type="button"></button>
           <p class="kucuk">Paneli açtığın her tarayıcı kendiliğinden sayım dışı kalır. LinkedIn gibi uygulamaların içinden açılan tarayıcı ayrı sayılır.</p>
         </section>
-
-        <footer class="alt">
-          <p id="durum"></p>
-          <p>
-            <a href="https://meguvercin.goatcounter.com/" rel="noopener">GoatCounter'da aç</a>
-            <button id="cikis" class="sade" type="button">Bu cihazdan anahtarı sil</button>
-          </p>
-        </footer>
       </div>
+
+      <footer class="alt">
+        <p><span id="durum"></span> <button id="yenile" class="sade" type="button">Yenile</button></p>
+        <p class="not">Reklam engelleyici kullananların bir kısmı burada görünmez. Gerçek sayı biraz daha yüksektir.</p>
+        <p>
+          <a href="https://meguvercin.com/">Siteye git</a>
+          <a href="https://meguvercin.goatcounter.com/" rel="noopener">GoatCounter'da aç</a>
+          <button id="cikis" class="sade" type="button">Bu cihazdan anahtarı sil</button>
+        </p>
+      </footer>
     </main>
-    <script src="panel.js?v=7"></script>
+    <script src="panel.js?v=8"></script>
   </body>
 </html>
