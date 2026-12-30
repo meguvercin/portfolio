@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://meguvercin.goatcounter.com; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#18232e" />
+    <meta name="apple-mobile-web-app-title" content="Site paneli" />
+    <title>Site paneli</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="manifest" href="panel.webmanifest" />
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <main id="giris" class="giris" hidden>
+      <h1>Site paneli</h1>
+      <p>Bu sayfa yalnızca anahtarı olan kişiye istatistik gösterir. Anahtar bu cihazda saklanır, bir kez girmen yeterli.</p>
+      <form id="anahtar-formu">
+        <label for="anahtar">GoatCounter anahtarı</label>
+        <div class="giris-satir">
+          <input id="anahtar" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required />
+          <button type="submit">Paneli aç</button>
+        </div>
+        <p id="giris-hata" class="hata" role="alert"></p>
+      </form>
+      <details>
+        <summary>Anahtarı nereden alırım?</summary>
+        <ol>
+          <li><a href="https://meguvercin.goatcounter.com/user/api" rel="noopener">GoatCounter'da API sayfasını</a> aç.</li>
+          <li>Name kutusuna <strong>panel</strong> yaz, yalnızca <strong>Read statistics</strong> kutusunu işaretle.</li>
+          <li>Kaydet, listede çıkan Token değerini kopyalayıp buraya yapıştır.</li>
+        </ol>
+      </details>
+    </main>
+
+    <main id="panel" hidden>
+      <header class="ust">
+        <div class="ust-ic">
+          <div class="ust-satir">
+            <a class="marka" href="https://meguvercin.com/">MEG</a>
+            <button id="yenile" class="sade" type="button">Yenile</button>
+          </div>
+          <h1 id="ozet" aria-live="polite">Yükleniyor</h1>
+          <p id="fark" class="fark"></p>
+          <div id="donemler" class="donemler" role="group" aria-label="Dönem"></div>
+        </div>
+      </header>
+
+      <div class="govde" id="govde">
+        <section class="grafik" aria-labelledby="grafik-baslik">
+          <h2 id="grafik-baslik">Ziyaretler</h2>
+          <div id="grafik" class="cizim"></div>
+          <details class="tablo">
+            <summary>Tablo olarak göster</summary>
+            <table>
+              <thead><tr><th scope="col">Zaman</th><th scope="col">Ziyaret</th></tr></thead>
+              <tbody id="tablo"></tbody>
+            </table>
+          </details>
+        </section>
+
+        <div class="listeler">
+          <section><h2>Neye tıkladılar</h2><div id="l-tik"></div></section>
+          <section><h2>Nereden geldiler</h2><div id="l-ref"></div></section>
+          <section><h2>Hangi ülkeden</h2><div id="l-ulke"></div></section>
+          <section><h2>Türkiye'de hangi il</h2><div id="l-il"></div></section>
+          <section><h2>Hangi cihazla</h2><div id="l-cihaz"></div></section>
+          <section><h2>Özel linkler</h2><div id="l-kampanya"></div></section>
+        </div>
+
+        <footer class="alt">
+          <p id="durum"></p>
+          <p>
+            <a href="https://meguvercin.goatcounter.com/" rel="noopener">GoatCounter'da aç</a>
+            <button id="cikis" class="sade" type="button">Bu cihazdan anahtarı sil</button>
+          </p>
+        </footer>
+      </div>
+    </main>
+    <script src="panel.js"></script>
+  </body>
+</html>
