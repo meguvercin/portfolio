@@ -15,7 +15,7 @@
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     <link rel="manifest" href="panel.webmanifest" />
-    <link rel="stylesheet" href="panel.css" />
+    <link rel="stylesheet" href="panel.css?v=5" />
   </head>
   <body>
     <main id="giris" class="giris" hidden>
@@ -48,11 +48,17 @@
           </div>
           <h1 id="ozet" aria-live="polite">Yükleniyor</h1>
           <p id="fark" class="fark"></p>
+          <p id="ornek-satiri" class="ornek-satiri" hidden>
+            <span id="ornek-etiket" class="ornek-etiket" hidden>Örnek veri, gerçek değil</span>
+            <button id="ornek" class="sade" type="button">Örnek veriyle göster</button>
+          </p>
           <div id="donemler" class="donemler" role="group" aria-label="Dönem"></div>
         </div>
       </header>
 
       <div class="govde" id="govde">
+        <dl class="kutular" id="kutular"></dl>
+
         <section class="grafik" aria-labelledby="grafik-baslik">
           <h2 id="grafik-baslik">Ziyaretler</h2>
           <div id="grafik" class="cizim"></div>
@@ -65,14 +71,29 @@
           </details>
         </section>
 
+        <div class="halkalar">
+          <section><h2>Nereden geldiler</h2><div id="h-ref"></div></section>
+          <section><h2>Hangi ülkeden</h2><div id="h-ulke"></div></section>
+          <section><h2>Hangi cihazla</h2><div id="h-cihaz"></div></section>
+        </div>
+
+        <section class="grafik saat" id="saat-bolumu" aria-labelledby="saat-baslik">
+          <h2 id="saat-baslik">Günün hangi saatinde</h2>
+          <div id="saat" class="cizim kisa"></div>
+        </section>
+
         <div class="listeler">
           <section><h2>Neye tıkladılar</h2><div id="l-tik"></div></section>
-          <section><h2>Nereden geldiler</h2><div id="l-ref"></div></section>
-          <section><h2>Hangi ülkeden</h2><div id="l-ulke"></div></section>
           <section><h2>Türkiye'de hangi il</h2><div id="l-il"></div></section>
-          <section><h2>Hangi cihazla</h2><div id="l-cihaz"></div></section>
           <section><h2>Özel linkler</h2><div id="l-kampanya"></div></section>
         </div>
+
+        <section class="cihazim" aria-labelledby="cihazim-baslik">
+          <h2 id="cihazim-baslik">Senin ziyaretlerin</h2>
+          <p id="cihazim-durum"></p>
+          <button id="cihazim-dugme" type="button"></button>
+          <p class="kucuk">Paneli açtığın her tarayıcı kendiliğinden sayım dışı kalır. LinkedIn gibi uygulamaların içinden açılan tarayıcı ayrı sayılır.</p>
+        </section>
 
         <footer class="alt">
           <p id="durum"></p>
@@ -83,6 +104,6 @@
         </footer>
       </div>
     </main>
-    <script src="panel.js"></script>
+    <script src="panel.js?v=5"></script>
   </body>
 </html>

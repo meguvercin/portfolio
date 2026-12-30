@@ -118,11 +118,48 @@ th { font-weight: 700; }
 
 .listeler { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 2.25rem 3rem; margin-top: 2.5rem; }
 .satir { position: relative; display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0 0.7rem; }
-.satir span:first-child { overflow-wrap: anywhere; }
-.satir span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
+.satir > span:first-child { overflow-wrap: anywhere; }
+.satir > span:last-child { font-variant-numeric: tabular-nums; }
 .satir::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #d5dce2; }
 .satir::after { content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: var(--oran); background: var(--bar); border-radius: 0 2px 2px 0; }
 .bos { color: var(--slate); padding: 0.5rem 0; }
+
+.deger { display: flex; gap: 0.6rem; align-items: baseline; font-variant-numeric: tabular-nums; }
+.deger b { font-weight: 700; }
+.deger span { color: var(--slate); min-width: 2.2ch; text-align: right; }
+
+.kutular { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem 2rem; margin: 0 0 2.5rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--line); }
+.kutular div { display: flex; flex-direction: column; }
+.kutular dt { font-size: 1rem; }
+.kutular dd { margin: 0; font-weight: 900; font-size: 2.5rem; line-height: 1.1; letter-spacing: -0.03em; }
+.kutular .not { font-weight: 400; font-size: 0.875rem; line-height: 1.35; letter-spacing: 0; color: var(--slate); margin-top: 0.25rem; }
+
+.halkalar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.5rem 3rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+.halka { position: relative; width: min(100%, 13rem); aspect-ratio: 1; margin: 1.25rem auto 1rem; }
+.halka svg { display: block; width: 100%; height: 100%; }
+.halka circle { transition: opacity 0.12s; }
+.halka-orta { position: absolute; inset: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+.halka-orta strong { font-weight: 900; font-size: 2.1rem; line-height: 1; letter-spacing: -0.03em; }
+.halka-orta span { font-size: 0.875rem; line-height: 1.2; color: var(--slate); margin-top: 0.3rem; }
+.bos-halka + .bos { text-align: center; }
+.aciklama { list-style: none; margin: 0; padding: 0; }
+.aciklama li { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0; border-bottom: 1px solid var(--line); }
+.aciklama li.secili { background: rgba(24, 35, 46, 0.06); }
+.aciklama i { flex: none; width: 0.8rem; height: 0.8rem; border-radius: 3px; }
+.aciklama .ad { flex: 1; overflow-wrap: anywhere; }
+
+.saat { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+.cizim.kisa { height: 11rem; }
+
+.cihazim { margin-top: 3rem; padding: 1.5rem; background: var(--paper); }
+.cihazim p { max-width: 60ch; margin-top: 0.4rem; }
+.cihazim button { min-height: 2.75rem; margin-top: 1rem; padding: 0 1rem; background: none; border: 1px solid var(--ink); cursor: pointer; }
+.cihazim .kucuk { font-size: 0.9375rem; color: var(--slate); margin-top: 1rem; }
+
+.ornek-satiri { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin-top: 0.25rem; }
+.ornek-etiket { background: var(--marker); color: var(--ink); font-weight: 700; padding: 0.15rem 0.5rem; }
+
+@media (max-width: 40rem) { .kutular { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .alt { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--slate); font-size: 0.9375rem; }
 .alt p:last-child { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; }
