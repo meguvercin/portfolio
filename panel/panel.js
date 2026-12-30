@@ -459,7 +459,7 @@
       ciz(dilimler(d, a, t), "grafik", "tablo");
       $("saat-bolumu").hidden = d.id === "bugun" || !t.ziyaret;
       if (!$("saat-bolumu").hidden) ciz(dilimler(DONEMLER[0], a, t), "saat");
-      $("ornek-satiri").hidden = !ornek && t.ziyaret > 0;
+      $("ornek-satiri").hidden = !ornek && t.ziyaret >= 10;
       $("ornek-etiket").hidden = !ornek;
       $("ornek").textContent = ornek ? "Gerçek verilere dön" : "Örnek veriyle göster";
       if (!t.ziyaret && !ornek) $("fark").textContent = "Grafikler ilk ziyaretle dolmaya başlar.";
